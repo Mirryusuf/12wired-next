@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { nav, socials } from "@/data/site";
+import { nav, site, socials } from "@/data/site";
 
 export default function SiteHeader() {
   const [open, setOpen] = useState(false);
@@ -42,8 +42,8 @@ export default function SiteHeader() {
             onClick={() => setOpen(false)}
           >
             <Image
-              src="/images/logo-mark.png"
-              alt="12WIRED"
+              src="/images/logo-icon.png"
+              alt={site.name}
               width={48}
               height={48}
               priority

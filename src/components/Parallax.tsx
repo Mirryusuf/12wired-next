@@ -69,7 +69,7 @@ export default function Parallax({
           alt={alt}
           fill
           sizes="100vw"
-          className="object-cover object-[36%_30%]"
+          className="photo-grade object-cover object-[36%_30%]"
         />
       </div>
       <div className="absolute inset-0 bg-ink/20" />

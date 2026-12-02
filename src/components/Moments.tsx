@@ -16,19 +16,20 @@ export default function Moments() {
         alt=""
         fill
         sizes="100vw"
-        className="object-cover opacity-25"
+        className="photo-grade object-cover opacity-25"
       />
       <div className="absolute inset-0 bg-ink/70" />
 
       <div className="relative px-5 py-20 md:px-10 md:py-28">
         <div className="mx-auto max-w-[1400px]">
-          <Reveal variant="clip" as="h2" className="display-xl mb-12 md:mb-16">
+          <Reveal variant="split" split="3d" as="h2" className="display-xl mb-12 md:mb-16">
             Moments
           </Reveal>
         </div>
 
         {/* Runs on its own, and can still be swiped or dragged by hand. */}
         <Reveal variant="fade">
+          <div data-cursor="Drag">
           <Reel>
             {[0, 1].map((copy) =>
               strip.map((moment) => (
@@ -52,6 +53,7 @@ export default function Moments() {
               )),
             )}
           </Reel>
+          </div>
         </Reveal>
       </div>
     </section>

@@ -1,5 +1,5 @@
 export const site = {
-  name: "12WIRED",
+  name: "Rockstar Musik Indonesia",
   tagline: "WHERE TALENT MEETS OPPORTUNITIES",
   /**
    * Canonical origin, used by metadataBase, sitemap.xml and robots.txt.
@@ -15,9 +15,9 @@ export const site = {
         ? `https://${process.env.VERCEL_URL}`
         : "https://www.12wired.com"),
   phone: "+62 811-8490-904",
-  email: "INFO@12WIRED.COM",
+  email: "INFO@ROCKSTARMUSIKINDONESIA.COM",
   address: "WISMA 77 TOWER 2, 3RD FLOOR WEST JAKARTA, INDONESIA 11410",
-  copyright: "© 2020 BY 12WIRED",
+  copyright: `© 2020–${new Date().getFullYear()} BY ROCKSTAR MUSIK INDONESIA`,
 };
 
 export const nav = [
@@ -28,8 +28,8 @@ export const nav = [
 ];
 
 export const socials = [
-  { label: "FACEBOOK", href: "https://www.facebook.com/12wired/" },
-  { label: "INSTAGRAM", href: "https://www.instagram.com/12wired/?hl=en" },
-  { label: "TIKTOK", href: "https://www.tiktok.com/@_12wired" },
-  { label: "YOUTUBE", href: "https://www.youtube.com/@12WIRED." },
+  { label: "FACEBOOK", href: "https://www.facebook.com/rockstarmusikindonesia" },
+  { label: "INSTAGRAM", href: "https://www.instagram.com/rockstarmusikindonesia" },
+  { label: "TIKTOK", href: "https://www.tiktok.com/@rockstarmusikindonesia" },
+  { label: "YOUTUBE", href: "https://www.youtube.com/@rockstarmusikindonesia" },
 ];

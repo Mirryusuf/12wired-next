@@ -9,7 +9,7 @@ export default function About() {
     <section id="about" className="scroll-mt-20">
       <Marquee
         text={site.tagline}
-        className="border-y border-cream/10 bg-sand py-3 text-base font-medium uppercase tracking-tight text-ink sm:py-4 sm:text-xl md:text-3xl"
+        className="border-y border-cream/10 bg-sand py-3 text-base type-wide font-medium uppercase tracking-tight text-ink sm:py-4 sm:text-xl md:text-3xl"
       />
 
       <div className="relative overflow-hidden">
@@ -18,18 +18,19 @@ export default function About() {
           alt=""
           fill
           sizes="100vw"
-          className="object-cover object-center opacity-30"
+          className="photo-grade object-cover object-center opacity-30"
         />
         <div className="absolute inset-0 bg-ink/60" />
 
         <div className="relative mx-auto grid max-w-[1400px] gap-10 px-5 py-24 md:px-10 md:py-36">
           <div className="max-w-3xl space-y-6">
-            <Reveal variant="up" as="p" className="text-2xl font-medium uppercase leading-tight md:text-4xl">
+            <Reveal variant="split" split="words" as="p" className="text-2xl font-medium uppercase leading-tight md:text-4xl">
               Founded in Jakarta in 2020,
             </Reveal>
             <Reveal
-              variant="up"
-              delay={140}
+              variant="split"
+              split="words"
+              delay={200}
               as="p"
               className="text-2xl font-medium uppercase leading-tight text-cream/75 md:text-4xl"
             >
@@ -41,7 +42,7 @@ export default function About() {
             <Reveal variant="up" delay={420}>
               <Link
                 href="/artists"
-                className="label inline-block border border-cream px-7 py-3 transition-colors duration-300 hover:border-flame hover:bg-flame hover:text-cream"
+                className="btn-sweep label inline-block border border-cream px-7 py-3"
               >
                 Read more
               </Link>

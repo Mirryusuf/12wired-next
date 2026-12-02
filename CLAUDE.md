@@ -59,6 +59,22 @@ Three independent mechanisms, deliberately kept apart:
    CSS transition smooth it — no rAF, so two dozen cards stay cheap.
 3. **Keyframes** — entry/ambient only (marquee, hero zoom, intro spin, fade-ups).
 
+On top of those, `<Reveal>` has richer variants: `curtain` (image cards wipe open
+via clip-path on the inner `.tilt-card` while `.curtain-img` settles from a zoom),
+`row` (event rows: the divider draws, then `.row-in` rises) and `split` (string
+children only: `split="words"` masks each word; `split="3d"` builds chrome letters —
+the `.sx-char` glyph is the text-shadow extrusion, `.sx-face` the gradient face on
+top, and `data-settled` switches to short hover delays once the entrance is done).
+Descendant transitions read `--reveal-delay`, which `<Reveal>` sets alongside
+`transitionDelay`. **Never put clip-path on the observed element itself**: Chrome's
+IntersectionObserver intersects against the clipped area, so a fully clipped target
+never fires and stays hidden — that bug shipped once with the old `clip` headings.
+
+Site-wide extras: `<Cursor>` (fine pointers only; `data-cursor="Label"` gives the
+ring a label), `<MotionDirector>` (scroll velocity → `--sv` skew and playbackRate on
+`.marquee-band`), the hero's scroll-linked drift (`animation-timeline: scroll()` on
+its own wrappers), and `<PageTransition>`'s route curtain (skipped on first load).
+
 Both looping strips rely on the track being **two byte-identical halves**, so their
 spacing lives in each item's padding, never a flex `gap` — a gap also lands between the
 two halves, putting the wrap half a gap off and producing a visible jump. The half must

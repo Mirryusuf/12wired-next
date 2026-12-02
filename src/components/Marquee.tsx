@@ -23,7 +23,7 @@ export default function Marquee({
   ));
 
   return (
-    <div className={`overflow-hidden ${className}`}>
+    <div className={`marquee-band overflow-hidden ${className}`}>
       {/* The visual track repeats the text many times; expose it to screen
           readers exactly once. */}
       <span className="sr-only">{text}</span>

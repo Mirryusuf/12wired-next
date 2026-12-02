@@ -60,7 +60,8 @@ export default async function EventDetailsPage({ params }: Params) {
           {event.dayLabel}, {event.dateLabel}
         </Reveal>
         <Reveal
-          variant="clip"
+          variant="split"
+          split="words"
           delay={180}
           as="h1"
           className="mt-4 text-3xl font-medium uppercase leading-tight md:text-5xl"
@@ -97,7 +98,7 @@ export default async function EventDetailsPage({ params }: Params) {
               href={share.href}
               target="_blank"
               rel="noreferrer noopener"
-              className="label border border-cream/30 px-4 py-2 transition-all duration-300 hover:-translate-y-0.5 hover:border-flame hover:text-flame"
+              className="btn-sweep label border border-cream/30 px-4 py-2"
             >
               {share.label}
             </a>

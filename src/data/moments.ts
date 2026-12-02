@@ -9,5 +9,5 @@ export const moments: Moment[] = [
   { src: "/images/break-manja.jpg", alt: "MANJA live" },
   { src: "/images/about-mario-zwinkle.png", alt: "Mario Zwinkle" },
   { src: "/images/hero-still-young.jpg", alt: "MANJA — Still Young" },
-  { src: "/images/moments-bg.jpg", alt: "12WIRED on stage" },
+  { src: "/images/moments-bg.jpg", alt: "Rockstar Musik Indonesia on stage" },
 ];

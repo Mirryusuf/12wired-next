@@ -1,23 +1,33 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ink: #242827;
-  --color-ink-soft: #2e3332;
-  --color-cream: #f0e9e3;
-  --color-sand: #dcd6c8;
-  --color-flame: #e05b46;
+  /* Black / white / silver. Token names are historical: "flame" is now the
+     silver accent and "cream" is white. */
+  /* Palette: coolors.co/palette/000000-66666e-9999a1-e6e6e9-f4f4f6.
+     ink-soft is not in the palette: card placeholders need a surface just
+     off black, and #66666e is far too light for that. */
+  --color-ink: #000000;
+  --color-ink-soft: #111113;
+  --color-steel: #66666e;
+  --color-flame: #9999a1;
+  --color-sand: #e6e6e9;
+  --color-cream: #f4f4f6;
 
-  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  /* --font-archivo is set on <html> by next/font in layout.tsx. */
+  --font-sans: var(--font-archivo), "Helvetica Neue", Helvetica, Arial, sans-serif;
 
   --ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-curtain: cubic-bezier(0.77, 0, 0.175, 1);
 
   --animate-marquee: marquee 28s linear infinite;
   --animate-marquee-slow: marquee 48s linear infinite;
 
-  --animate-hero-zoom: hero-zoom 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  --animate-hero-zoom: hero-zoom 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  --animate-mark-in: mark-in 1.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-track-in: track-in 2s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-fade-up: fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-fade-in: fade-in 0.8s ease-out both;
-  --animate-page-in: fade-in 0.5s ease-out both;
+  --animate-page-in: page-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-slide-down: slide-down 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -33,10 +43,80 @@
 /* Hero background settles from a slight overscale on first paint. */
 @keyframes hero-zoom {
   from {
-    transform: scale(1.12);
+    transform: scale(1.18);
+    filter: blur(14px) brightness(0.4);
   }
   to {
     transform: scale(1);
+    filter: blur(0) brightness(1);
+  }
+}
+
+/* Hero mark: rises out of a blur and settles from slightly small. */
+@keyframes mark-in {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem) scale(0.9);
+    filter: blur(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* Tagline tracks in: wide-spaced and soft, closing to the label spacing. */
+@keyframes track-in {
+  from {
+    opacity: 0;
+    letter-spacing: 0.9em;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.22em;
+    filter: blur(0);
+  }
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(2rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes hero-scroll-bg {
+  to {
+    transform: translateY(18vh);
+  }
+}
+
+@keyframes hero-scroll-out {
+  to {
+    opacity: 0;
+    transform: translateY(-14vh);
+    filter: blur(6px);
+  }
+}
+
+@keyframes hero-scroll-out-soft {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes route-curtain {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-101%);
   }
 }
 
@@ -73,56 +153,282 @@
 
 /* --- Intro overlay --------------------------------------------------- */
 
-/* Swings in from behind, settling face-on. */
-@keyframes intro-spin {
+/*
+ * "Forged from light" — the entrance, in three beats (seconds from load):
+ *
+ *   0.4  the logo flies straight in from far down the Z axis (a speck at
+ *        ~1/5 size) and lands facing the viewer, while the extrusion slices
+ *        start far apart (a tunnel of silhouettes) and converge into one
+ *        solid body; light traces the outline
+ *   1.9  the face flashes and ignites into chrome, and a thin ring of light rolls outward
+ *   2.7  the tagline condenses out of a blur; the button follows
+ *
+ * Exit (on Enter): the camera keeps flying forward straight through the
+ * logo (intro-fly, toward the perspective plane) while the overlay fades
+ * late, so the page appears from behind the letters.
+ *
+ * The resting state at the end is unchanged. Everything that moves animates
+ * transform or opacity, so the compositor runs it on the GPU.
+ *
+ * Note: no opacity on .intro-zoom. Opacity below 1 flattens a preserve-3d
+ * subtree, and the switch back to 3D when it reaches 1 is a visible jump.
+ */
+@keyframes intro-zoom {
+  from {
+    transform: translateZ(-4000px) rotateX(10deg);
+  }
+  to {
+    transform: translateZ(0) rotateX(10deg);
+  }
+}
+
+/* Exit: continue the same axis through the logo. `from` matches the end of
+   intro-zoom so there is no jump. Stops short of the 900px perspective, where
+   the browser would cull or invert the layers. */
+@keyframes intro-fly {
+  from {
+    transform: translateZ(0) rotateX(10deg);
+  }
+  to {
+    transform: translateZ(860px) rotateX(0deg);
+  }
+}
+
+/* After the entrance lands, the camera keeps creeping in very slowly. */
+@keyframes intro-push {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.04);
+  }
+}
+
+/* Each slice starts 8x further back than its resting depth and converges.
+   var(--i) is the slice index, set inline; keyframes resolve it per element. */
+@keyframes intro-forge {
   0% {
-    transform: rotateY(-210deg) rotateX(10deg) scale(0.55);
+    transform: translateZ(calc(var(--intro-slice) * var(--i) * -8));
     opacity: 0;
   }
-  35% {
+  30% {
     opacity: 1;
   }
   100% {
-    /* Settles on a slight X tilt, never dead-on — that permanent tilt is what
-       keeps the extruded body visible while the logo is at rest. */
-    transform: rotateY(0deg) rotateX(10deg) scale(1);
+    transform: translateZ(calc(var(--intro-slice) * var(--i) * -1));
     opacity: 1;
   }
 }
 
+/* Rim light: fades up with the outline, holds through the forge, then
+   relaxes to a faint edge once the chrome is lit. */
+@keyframes intro-rim-life {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.45;
+  }
+}
 
-/*
- * Specular band running across the letters on a loop, independent of the
- * cursor. With background-size 220% the band centre sits at
- * 1.1 - 1.2*(position/100) of the logo width, so 142% parks it just off the
- * left edge and -42% just off the right — a full pass, with both ends
- * off-stage so the wrap is invisible.
- */
-@keyframes intro-shine {
+/* Bands travel by translateX in % of their own width. */
+@keyframes intro-rim-sweep {
   from {
-    background-position: 142% 0;
+    transform: translateX(-110%);
   }
   to {
-    background-position: -42% 0;
+    transform: translateX(260%);
+  }
+}
+
+@keyframes intro-shine {
+  0% {
+    transform: translateX(-120%);
+  }
+  55%,
+  100% {
+    transform: translateX(420%);
+  }
+}
+
+@keyframes intro-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* The ignition: a white flash on the face that the chrome resolves out of. */
+@keyframes intro-flash {
+  0% {
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Thin ring of light rolling outward from the star at ignition. */
+@keyframes intro-ring {
+  0% {
+    opacity: 0;
+    transform: scale(0.15);
+  }
+  12% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: scale(3.2);
+  }
+}
+
+/* The central glint with its horizontal anamorphic streak: bursts wide at
+   ignition, then settles. */
+@keyframes intro-flare {
+  0% {
+    opacity: 0;
+    transform: scaleX(0.2);
+  }
+  25% {
+    opacity: 1;
+    transform: scaleX(1.7);
+  }
+  100% {
+    opacity: 0.6;
+    transform: scaleX(1);
+  }
+}
+
+/*
+ * Flare flares again each time the shine crosses the star. Same duration and
+ * delay as intro-shine; with the band 34% of the logo wide and the star at
+ * 55.4%, the band centre reaches the star ~20% into the cycle.
+ */
+@keyframes intro-flare-pulse {
+  0%,
+  12% {
+    opacity: 0.6;
+    transform: scaleX(1);
+  }
+  20% {
+    opacity: 1;
+    transform: scaleX(1.35);
+  }
+  42%,
+  100% {
+    opacity: 0.6;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes intro-hot-a {
+  0%,
+  8% {
+    opacity: 0;
+    scale: 0.6;
+  }
+  14% {
+    opacity: 1;
+    scale: 1;
+  }
+  24% {
+    opacity: 0.85;
+    scale: 1.05;
+  }
+  48%,
+  100% {
+    opacity: 0;
+    scale: 1.15;
+  }
+}
+
+@keyframes intro-hot-b {
+  0%,
+  19% {
+    opacity: 0;
+    scale: 0.6;
+  }
+  25.5% {
+    opacity: 1;
+    scale: 1;
+  }
+  36% {
+    opacity: 0.85;
+    scale: 1.05;
+  }
+  60%,
+  100% {
+    opacity: 0;
+    scale: 1.15;
+  }
+}
+
+@keyframes intro-glow-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.1;
   }
 }
 
 @keyframes intro-glow {
   0%,
   100% {
-    opacity: 0.14;
+    opacity: 0.1;
     transform: scale(1);
   }
   50% {
-    opacity: 0.22;
+    opacity: 0.16;
     transform: scale(1.06);
   }
 }
 
+/* Tagline condenses: wide tracking and soft focus pulling in to rest. */
+@keyframes intro-tagline {
+  from {
+    opacity: 0;
+    letter-spacing: 0.7em;
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.22em;
+    filter: blur(0);
+  }
+}
+
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Hold while the logo flies at the camera, then dissolve onto the page. */
 @keyframes intro-out {
+  0%,
+  50% {
+    opacity: 1;
+  }
   to {
     opacity: 0;
-    transform: scale(1.12);
   }
 }
 
@@ -140,7 +446,7 @@
 
   ::selection {
     background-color: var(--color-flame);
-    color: var(--color-cream);
+    color: var(--color-ink);
   }
 
   /*
@@ -150,7 +456,7 @@
    * per-element transition-delay can stagger siblings.
    */
   [data-reveal] {
-    transition-property: opacity, transform, clip-path;
+    transition-property: opacity, transform, mask-size, -webkit-mask-size;
     transition-duration: 0.8s;
     transition-timing-function: var(--ease-out-expo);
   }
@@ -179,14 +485,27 @@
     transform: translateX(2.5rem);
   }
 
-  /* Wipes upward — reads well on the big display headings. */
+  /*
+   * Wipes in from the top — reads well on the big display headings.
+   * Done with a mask, NOT clip-path: Chrome's IntersectionObserver applies
+   * the target's own clip-path, so an `inset(0 0 100% 0)` heading has zero
+   * visible area, never intersects, and stays hidden forever.
+   */
   [data-reveal="clip"] {
-    clip-path: inset(0 0 0 0);
+    -webkit-mask-image: linear-gradient(#000, #000);
+    mask-image: linear-gradient(#000, #000);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: top;
+    mask-position: top;
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
   }
 
   [data-reveal="clip"]:not([data-visible]) {
     opacity: 0;
-    clip-path: inset(0 0 100% 0);
+    -webkit-mask-size: 100% 0%;
+    mask-size: 100% 0%;
     transform: translateY(0.75rem);
   }
 
@@ -265,7 +584,8 @@
     display: none;
   }
 
-  html.intro-pending .intro-root {
+  html.intro-pending .intro-root,
+  .intro-root.is-leaving {
     display: flex;
   }
 
@@ -289,7 +609,16 @@
   }
 
   .intro-root.is-leaving {
-    animation: intro-out 0.6s cubic-bezier(0.4, 0, 1, 1) forwards;
+    animation: intro-out 1s ease-in forwards;
+  }
+
+  .intro-root.is-leaving .intro-zoom {
+    animation: intro-fly 1s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+  }
+
+  .intro-root.is-leaving .intro-drift {
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
   }
 
   .intro-stage {
@@ -310,9 +639,15 @@
     --py: 0;
   }
 
-  .intro-spin {
-    animation: intro-spin 1.6s var(--ease-out-expo) both;
+  .intro-zoom {
     transform-style: preserve-3d;
+    will-change: transform;
+    animation: intro-zoom 3s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
+  }
+
+  .intro-push {
+    transform-style: preserve-3d;
+    animation: intro-push 14s ease-in-out 3.4s infinite alternate;
   }
 
   /* The logo leans toward the cursor; the layers below move less and in the
@@ -333,18 +668,49 @@
     transform: translate3d(calc(-50% + var(--px) * -34px), calc(-50% + var(--py) * -20px), -160px);
   }
 
+  /* The ring sits on the star (55.4% / 63% of the logo box, which at rest
+     is the stage box). The standalone translate places it so the keyframes
+     can own transform. */
+  .intro-ring {
+    position: absolute;
+    left: 55.4%;
+    top: 63%;
+    translate: -50% -50%;
+    pointer-events: none;
+    will-change: transform, opacity;
+  }
+
+  .intro-ring {
+    width: 34%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.8);
+    box-shadow:
+      0 0 18px rgb(255 255 255 / 0.35),
+      inset 0 0 18px rgb(255 255 255 / 0.2);
+    opacity: 0;
+    animation: intro-ring 1.6s cubic-bezier(0.22, 1, 0.36, 1) 1.95s both;
+  }
+
   .intro-drift {
     transform: translate3d(calc(var(--px) * -7px), calc(var(--py) * -4px), 0);
   }
 
+  .intro-tagline {
+    animation: intro-tagline 1.8s cubic-bezier(0.22, 1, 0.36, 1) 2.7s both;
+  }
+
+  .intro-enter {
+    animation: intro-rise 1s cubic-bezier(0.22, 1, 0.36, 1) 3.3s both;
+  }
+
   .intro-logo {
     position: relative;
-    width: min(78vw, 720px);
+    width: min(56vmin, 420px);
     transform-style: preserve-3d;
     /* Depth of one extrusion slice — scales with the viewport so the body
        stays ~15% of the logo width at every size instead of turning into a
-       brick on phones. 26 slices x 5.4px = ~140px of depth on desktop — the
-       side walls need real thickness to be visible at these angles. */
+       brick on phones. 26 slices x 5.4px = ~140px of depth on desktop. */
     --intro-slice: clamp(2.6px, 0.62vw, 5.4px);
   }
 
@@ -354,53 +720,357 @@
     height: auto;
   }
 
-  /* Darkened silhouettes stacked backwards in Z form the extruded body. */
+  /* Gives the box its size and the alt text; the layers above paint it. */
+  .intro-logo > .intro-face {
+    opacity: 0;
+  }
+
+  /* Darkened silhouettes stacked backwards in Z form the extruded body. The
+     brightness filter is static (inline); the forge animates transform and
+     opacity only. Resting depth is the keyframe's end state. */
   .intro-slab {
     position: absolute;
     inset: 0;
+    transform: translateZ(calc(var(--intro-slice) * var(--i) * -1));
+    animation: intro-forge 2.4s cubic-bezier(0.16, 1, 0.3, 1) 0.4s both;
   }
 
-  .intro-shine {
+  /* Shared by every masked layer on the face. The mask is static and the
+     content inside it moves by transform, so the mask is applied by the
+     compositor instead of being repainted each frame. */
+  .intro-dark,
+  .intro-chrome,
+  .intro-rim,
+  .intro-shine,
+  .intro-flash,
+  .intro-halo,
+  .intro-bloom {
     position: absolute;
     inset: 0;
-    transform: translateZ(1px);
+    overflow: hidden;
     pointer-events: none;
-    /* Narrow band so it reads as a glint rather than a wash — the old 62%-wide
-       version just looked like the logo briefly going pale. These stops give a
-       band ~20% of the logo width. */
-    background-image: linear-gradient(
-      100deg,
-      transparent 45.5%,
-      rgb(255 255 255 / 0.72) 50%,
-      transparent 54.5%
-    );
-    background-size: 220% 100%;
-    background-repeat: no-repeat;
-    /* plus-lighter reads far more like real specular; screen is the fallback. */
-    mix-blend-mode: screen;
-    mix-blend-mode: plus-lighter;
-    /* Runs on its own loop — deliberately NOT tied to the pointer. Resting
-       position is off-stage left, which is also where it sits if the
-       animation is disabled. */
-    background-position: 142% 0;
-    animation: intro-shine 3s linear infinite;
-    /* Confine the highlight to the letterforms via the logo's own alpha. */
-    -webkit-mask-image: url("/images/logo-wordmark.png");
-    mask-image: url("/images/logo-wordmark.png");
+    -webkit-mask-image: url("/images/logo.png");
+    mask-image: url("/images/logo.png");
     -webkit-mask-size: 100% 100%;
     mask-size: 100% 100%;
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
   }
 
+  /* Unlit face: near-black, so before ignition the logo reads as a dark
+     silhouette defined only by its rim light and steel walls. The chrome
+     fades in over it, so it never needs to leave. */
+  .intro-dark {
+    transform: translateZ(0.25px);
+    background-color: #050506;
+  }
+
+  /*
+   * Chrome face: horizontal sky / horizon / ground bands plus a diagonal
+   * sheen, as two oversized sheets that slide with the tilt (--px/--py), so
+   * the reflection rolls across the metal as the logo turns.
+   */
+  .intro-chrome {
+    transform: translateZ(0.5px);
+    animation: intro-fade-in 1.1s ease-out 1.9s both;
+  }
+
+  .intro-chrome-bands,
+  .intro-chrome-sheen {
+    position: absolute;
+    will-change: transform;
+  }
+
+  .intro-chrome-bands {
+    left: 0;
+    right: 0;
+    top: -80%;
+    height: 260%;
+    transform: translateY(calc(var(--py, 0) * 14%));
+    background-image: linear-gradient(
+      180deg,
+      #f4f4f6 0%,
+      #e6e6e9 12%,
+      #9999a1 28%,
+      #3d3d42 42%,
+      #0a0a0b 48%,
+      #66666e 52%,
+      #b8b8be 60%,
+      #e6e6e9 68%,
+      #8a8a92 82%,
+      #cfcfd4 100%
+    );
+  }
+
+  .intro-chrome-sheen {
+    top: 0;
+    bottom: 0;
+    left: -80%;
+    width: 260%;
+    transform: translateX(calc(var(--px, 0) * 17%));
+    background-image: linear-gradient(
+      115deg,
+      rgb(255 255 255 / 0) 30%,
+      rgb(255 255 255 / 0.32) 50%,
+      rgb(255 255 255 / 0) 70%
+    );
+  }
+
+  /* Ignition flash, above the chrome so the metal resolves out of white. */
+  .intro-flash {
+    transform: translateZ(0.75px);
+    background-color: #fff;
+    opacity: 0;
+    animation: intro-flash 1s ease-out 1.85s both;
+  }
+
+  /* Rim light: a white band swept along the logo's outline (logo-rim.png is
+     the alpha edge, generated from logo.png — regenerate both together),
+     over a faint constant edge so the outline stays crisp once lit. */
+  .intro-rim {
+    transform: translateZ(1px);
+    -webkit-mask-image: url("/images/logo-rim.png");
+    mask-image: url("/images/logo-rim.png");
+    /* Faint silver edge, brighter at the ends like light caught on a
+       polished rim. Monochrome to stay inside the black/silver/white palette. */
+    background-image: linear-gradient(
+      120deg,
+      rgb(153 153 161 / 0.4) 0%,
+      rgb(244 244 246 / 0.3) 35%,
+      rgb(244 244 246 / 0.3) 65%,
+      rgb(153 153 161 / 0.4) 100%
+    );
+    animation: intro-rim-life 2.9s ease-in-out 0.35s both;
+  }
+
+  .intro-rim-band,
+  .intro-shine-band {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    will-change: transform;
+  }
+
+  .intro-rim-band {
+    width: 40%;
+    background-image: linear-gradient(105deg, transparent 0%, #fff 40%, #fff 60%, transparent 100%);
+    transform: translateX(-110%);
+    animation: intro-rim-sweep 1.9s cubic-bezier(0.45, 0, 0.25, 1) 0.5s both;
+  }
+
+  /* Glint across the finished chrome on a loop, independent of the cursor. */
+  .intro-shine {
+    transform: translateZ(1px);
+  }
+
+  /* Wide band with a fully blown-out core, so the metal "burns" white as
+     the light crosses it. Width is shared with .intro-bloom-band. */
+  .intro-shine-band {
+    width: 34%;
+    background-image: linear-gradient(
+      100deg,
+      transparent 0%,
+      rgb(255 255 255 / 0.12) 18%,
+      rgb(255 255 255 / 0.55) 34%,
+      #fff 44%,
+      #fff 56%,
+      rgb(255 255 255 / 0.55) 66%,
+      rgb(255 255 255 / 0.12) 82%,
+      transparent 100%
+    );
+    transform: translateX(-120%);
+    animation: intro-shine 4.6s cubic-bezier(0.45, 0, 0.25, 1) 3.1s infinite;
+  }
+
+  /* Edge catch: a narrow band on the rim mask that rides with the shine, so
+     the outline flashes hot as the light passes. */
+  .intro-rim-glint {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 34%;
+    will-change: transform;
+    background-image: linear-gradient(
+      100deg,
+      transparent 18%,
+      rgb(153 153 161 / 0.9) 34%,
+      #fff 44%,
+      #fff 56%,
+      rgb(153 153 161 / 0.9) 66%,
+      transparent 82%
+    );
+    transform: translateX(-120%);
+    animation: intro-shine 4.6s cubic-bezier(0.45, 0, 0.25, 1) 3.1s infinite;
+  }
+
+  /*
+   * Blown-out hot spots, as in the reference: the light stays put and the
+   * metal flares where the sweep crosses an edge. Not masked, so the bloom
+   * spills well past the silhouette onto the black. Same 4.6s/3.1s clock as
+   * intro-shine; each spot's peak is the moment the band centre reaches it
+   * (left stem ~14%, right arc ~25% of the cycle).
+   */
+  .intro-hot {
+    position: absolute;
+    width: 62%;
+    aspect-ratio: 1;
+    translate: -50% -50% 2px;
+    pointer-events: none;
+    border-radius: 50%;
+    /* Overexposed core with a long, smooth falloff, blurred so no ring edge
+       ever shows against the black. */
+    background: radial-gradient(
+      circle,
+      #fff 0%,
+      #fff 9%,
+      rgb(255 255 255 / 0.75) 17%,
+      rgb(244 244 246 / 0.4) 28%,
+      rgb(230 230 233 / 0.16) 42%,
+      rgb(220 220 224 / 0.05) 56%,
+      transparent 70%
+    );
+    filter: blur(8px);
+    opacity: 0;
+    scale: 0.6;
+    will-change: opacity, scale;
+  }
+
+  .intro-hot-a {
+    left: 7%;
+    top: 84%;
+    animation: intro-hot-a 4.6s ease-out 3.1s infinite;
+  }
+
+  .intro-hot-b {
+    left: 97%;
+    top: 52%;
+    width: 52%;
+    animation: intro-hot-b 4.6s ease-out 3.1s infinite;
+  }
+
+  /* Central glint + horizontal streak, sat on the star. */
+  .intro-flare {
+    position: absolute;
+    left: 55.4%;
+    top: 63%;
+    width: 240%;
+    height: 14%;
+    translate: -50% -50% 3px;
+    pointer-events: none;
+    background: radial-gradient(
+      ellipse 50% 50% at center,
+      rgb(255 255 255 / 0.9) 0%,
+      rgb(230 230 233 / 0.35) 10%,
+      rgb(200 200 206 / 0.08) 30%,
+      transparent 60%
+    );
+    opacity: 0;
+    will-change: transform, opacity;
+    animation:
+      intro-flare 2s cubic-bezier(0.22, 1, 0.36, 1) 1.9s both,
+      intro-flare-pulse 4.6s cubic-bezier(0.45, 0, 0.25, 1) 3.1s infinite;
+  }
+
+  /* Silver halo either side of the glint, white at the centre. */
+  .intro-flare::before {
+    content: "";
+    position: absolute;
+    inset: 22% 0;
+    filter: blur(10px);
+    /* The logo spans ~27-69% of this box; the silver halo sits either side of
+       it, brightest where it leaves the metal, like light refracted off the
+       rim in the reference. */
+    background: linear-gradient(
+      90deg,
+      transparent 3%,
+      rgb(102 102 110 / 0.3) 8%,
+      rgb(153 153 161 / 0.4) 13%,
+      rgb(200 200 206 / 0.45) 18%,
+      rgb(230 230 233 / 0.55) 22%,
+      rgb(244 244 246 / 0.6) 27%,
+      transparent 32%,
+      transparent 64%,
+      rgb(244 244 246 / 0.6) 69%,
+      rgb(230 230 233 / 0.55) 74%,
+      rgb(200 200 206 / 0.45) 78%,
+      rgb(153 153 161 / 0.4) 83%,
+      rgb(102 102 110 / 0.3) 88%,
+      transparent 94%
+    );
+  }
+
+  .intro-flare::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 5%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: radial-gradient(circle, #fff 0 18%, rgb(255 255 255 / 0.5) 34%, transparent 70%);
+  }
+
+  /*
+   * Light spill. Both use logo-glow.png — a blurred silhouette padded 10% per
+   * side (public/images, generated from logo.png) — so the glow hugs the
+   * logo's shape instead of fogging the black around it. inset: -10% makes
+   * the element match that padded image exactly.
+   */
+  .intro-halo,
+  .intro-bloom {
+    inset: -10%;
+    -webkit-mask-image: url("/images/logo-glow.png");
+    mask-image: url("/images/logo-glow.png");
+  }
+
+  /* Constant soft halo just behind the face, so it shows around the edges
+     and over the steel walls rather than on top of the chrome. */
+  .intro-halo {
+    transform: translateZ(-1px);
+    background-color: rgb(255 255 255 / 0.16);
+    animation: intro-fade-in 1.4s ease-out 2s both;
+  }
+
+  /* Bloom riding with the shine: a soft hot spot that bleeds past the edges
+     as the band crosses. Coordinates: this box is 120% of the logo, so the
+     band's left (8.333%) and width (28.333%) map back to 0 and 34% of the
+     logo, keeping it on exactly the same path as .intro-shine-band. */
+  .intro-bloom {
+    transform: translateZ(1.5px);
+  }
+
+  .intro-bloom-band {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 8.333%;
+    width: 28.333%;
+    background: radial-gradient(
+      ellipse 60% 70% at center,
+      #fff 0%,
+      rgb(255 255 255 / 0.85) 18%,
+      rgb(244 244 246 / 0.4) 42%,
+      transparent 72%
+    );
+    filter: blur(14px);
+    will-change: transform;
+    transform: translateX(-120%);
+    animation: intro-shine 4.6s cubic-bezier(0.45, 0, 0.25, 1) 3.1s infinite;
+  }
+
   .intro-glow {
     /* Base opacity matters: without it the bloom renders at full strength
        whenever the animation isn't running (paused tabs, snapshotting). */
-    opacity: 0.14;
-    animation: intro-glow 5s ease-in-out infinite;
+    opacity: 0.1;
+    animation:
+      intro-glow-in 1.5s ease-out 2s both,
+      intro-glow 5s ease-in-out 3.5s infinite;
   }
 
-  /* Flame underline that wipes in from the left on hover/focus. */
+  /* Silver underline that wipes in from the left on hover/focus. */
   .nav-link {
     position: relative;
   }
@@ -422,14 +1092,487 @@
   .nav-link:focus-visible::after {
     transform: scaleX(1);
   }
+
+  /* --- Motion system v2 ---------------------------------------------- */
+
+  /*
+   * Shared curves: --ease-out-expo for things settling, --ease-curtain
+   * (a strong in-out) for wipes and lines that travel the whole way.
+   */
+
+  /* Split text: words. Each word rises out of its own line mask. */
+  [data-split] .sx-word {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  [data-split="words"] .sx-word {
+    overflow: hidden;
+    vertical-align: top;
+    /* Room for descenders inside the mask without changing line height. */
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+  }
+
+  [data-split="words"] .sx-char {
+    display: inline-block;
+    transform: translateY(110%) rotate(3deg);
+    transform-origin: 0 100%;
+    transition: transform 1.1s var(--ease-out-expo);
+    transition-delay: calc(var(--reveal-delay, 0ms) + min(var(--ci) * 45ms, 900ms));
+  }
+
+  [data-split="words"][data-visible] .sx-char {
+    transform: none;
+  }
+
+  /*
+   * Split text: 3D chrome headings.
+   *
+   * Each letter is two layers: the .sx-char glyph itself is the steel body,
+   * extruded downward by a stack of text-shadows (in em, so depth scales with
+   * the type), and .sx-face is the same glyph laid exactly on top with a
+   * chrome gradient clipped to the text. They have to be separate elements:
+   * a text-shadow under background-clip:text shows through the transparent
+   * fill.
+   */
+  .sx-3d {
+    --tx: 0;
+    --ty: 0;
+    transform: perspective(1100px) rotateY(calc(var(--tx) * 7deg))
+      rotateX(calc(var(--ty) * -9deg));
+    transition: transform 0.6s var(--ease-out-expo);
+  }
+
+  /* Perspective per word: it only reaches direct children, and the letters
+     are the word's children (the flip and the hover lift both need it). */
+  .sx-3d .sx-word {
+    perspective: 520px;
+  }
+
+  .sx-3d .sx-char {
+    position: relative;
+    display: inline-block;
+    color: #3d3d42;
+    text-shadow:
+      0 0.008em 0 #b8b8be,
+      0 0.016em 0 #9999a1,
+      0 0.024em 0 #85858d,
+      0 0.032em 0 #707078,
+      0 0.04em 0 #5c5c63,
+      0 0.048em 0 #4a4a50,
+      0 0.056em 0 #3a3a3f,
+      0 0.064em 0 #2c2c30,
+      0 0.09em 0.06em rgb(0 0 0 / 0.55),
+      0 0.16em 0.22em rgb(0 0 0 / 0.5);
+    transform-origin: 50% 100%;
+    /* From: lying flat, hinged at the baseline, slightly out of focus. */
+    opacity: 0;
+    transform: translateY(0.25em) rotateX(-100deg);
+    filter: blur(6px);
+    transition:
+      transform 1.3s var(--ease-out-expo),
+      opacity 0.7s ease-out,
+      filter 0.9s ease-out;
+    transition-delay: calc(var(--reveal-delay, 0ms) + min(var(--ci) * 55ms, 900ms));
+  }
+
+  .sx-3d .sx-face {
+    position: absolute;
+    inset: 0;
+    text-shadow: none;
+    color: transparent;
+    /* Polished steel with a bright band parked off to one side; the
+       entrance and hover slide it across (background-position). */
+    background-image: linear-gradient(
+      100deg,
+      #9999a1 0%,
+      #f4f4f6 22%,
+      #ffffff 30%,
+      #c9c9ce 36%,
+      #f4f4f6 48%,
+      #e6e6e9 62%,
+      #ffffff 70%,
+      #9999a1 100%
+    );
+    background-size: 300% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    transition: background-position 1.6s var(--ease-out-expo);
+    transition-delay: calc(var(--reveal-delay, 0ms) + 350ms + min(var(--ci) * 55ms, 900ms));
+  }
+
+  .sx-3d[data-visible] .sx-char {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+
+  /* The light rolls across once as the letters land. */
+  .sx-3d[data-visible] .sx-face {
+    background-position: 0 0;
+  }
+
+  /*
+   * Hover, once settled: a wave lifts the letters toward the viewer in turn
+   * and the light sweeps back the other way. Short per-letter delays replace
+   * the long entrance ones (data-settled is set by <Reveal> after the
+   * entrance has played).
+   */
+  .sx-3d[data-settled] .sx-char {
+    transition:
+      transform 0.7s var(--ease-out-expo),
+      opacity 0.7s ease-out,
+      filter 0.9s ease-out;
+    transition-delay: calc(var(--ci) * 28ms);
+  }
+
+  .sx-3d[data-settled] .sx-face {
+    transition: background-position 1.1s var(--ease-out-expo);
+    transition-delay: calc(var(--ci) * 28ms);
+  }
+
+  @media (hover: hover) {
+    .sx-3d[data-settled]:hover .sx-char {
+      transform: translateY(-0.07em) translateZ(40px);
+    }
+
+    .sx-3d[data-settled]:hover .sx-face {
+      background-position: 100% 0;
+    }
+  }
+
+  /*
+   * Curtain (image cards). The card wipes open from the bottom while the
+   * photo inside settles out of a zoom. The clip lives on the card, never on
+   * the observed <li> (see the note in Reveal.tsx).
+   */
+  [data-reveal="curtain"] .tilt-card {
+    clip-path: inset(0 0 0 0);
+    transition:
+      transform 0.4s var(--ease-out-expo),
+      clip-path 1.3s var(--ease-curtain);
+    transition-delay: 0ms, var(--reveal-delay, 0ms);
+  }
+
+  [data-reveal="curtain"] .tilt-card:hover {
+    transition-duration: 0.1s, 1.3s;
+  }
+
+  [data-reveal="curtain"]:not([data-visible]) .tilt-card {
+    clip-path: inset(100% 0 0 0);
+  }
+
+  [data-reveal="curtain"] .curtain-img {
+    scale: 1;
+    transition: scale 1.9s var(--ease-out-expo);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  [data-reveal="curtain"]:not([data-visible]) .curtain-img {
+    scale: 1.35;
+  }
+
+  [data-reveal="curtain"] .curtain-caption {
+    transition:
+      opacity 0.9s ease-out,
+      transform 1.1s var(--ease-out-expo);
+    transition-delay: calc(var(--reveal-delay, 0ms) + 450ms);
+  }
+
+  [data-reveal="curtain"]:not([data-visible]) .curtain-caption {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+
+  /* Chrome sheen that crosses a card on hover. */
+  .card-sheen::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background: linear-gradient(
+      105deg,
+      transparent 35%,
+      rgb(255 255 255 / 0.22) 50%,
+      transparent 65%
+    );
+    transform: translateX(-130%);
+    transition: transform 1.1s var(--ease-out-expo);
+  }
+
+  .group:hover .card-sheen::after {
+    transform: translateX(130%);
+  }
+
+  /*
+   * Row (event list). The divider draws in from the left on the curtain
+   * curve, then the row content rises. The rule replaces the li's border.
+   */
+  [data-reveal="row"] {
+    position: relative;
+  }
+
+  [data-reveal="row"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background-color: rgb(244 244 246 / 0.15);
+    transform-origin: left;
+    transition: transform 1.4s var(--ease-curtain);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  [data-reveal="row"]:not([data-visible])::after {
+    transform: scaleX(0);
+  }
+
+  [data-reveal="row"] .row-in {
+    transition:
+      opacity 0.9s ease-out,
+      transform 1.1s var(--ease-out-expo);
+    transition-delay: calc(var(--reveal-delay, 0ms) + 200ms);
+  }
+
+  [data-reveal="row"]:not([data-visible]) .row-in {
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+
+  /* Hover: a faint silver light slides in behind the row. */
+  .row-link {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .row-link::before {
+    content: "";
+    position: absolute;
+    inset: 0 -1.25rem;
+    z-index: -1;
+    background: linear-gradient(90deg, rgb(244 244 246 / 0.07), rgb(244 244 246 / 0));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.8s var(--ease-out-expo);
+  }
+
+  .row-link:hover::before {
+    transform: scaleX(1);
+  }
+
+  /* Buttons: the fill rises from below instead of snapping on. */
+  .btn-sweep {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    transition:
+      color 0.5s var(--ease-out-expo),
+      border-color 0.5s var(--ease-out-expo);
+  }
+
+  .btn-sweep::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: var(--color-cream);
+    transform: translateY(101%);
+    transition: transform 0.6s var(--ease-curtain);
+  }
+
+  .btn-sweep:hover,
+  .btn-sweep:focus-visible {
+    color: var(--color-ink);
+    border-color: var(--color-cream);
+  }
+
+  .btn-sweep:hover::before,
+  .btn-sweep:focus-visible::before {
+    transform: translateY(0);
+  }
+
+  /*
+   * Hero, scroll-linked: as the page scrolls away the photo drifts down
+   * (slower than the page, so it reads as depth) and the mark lifts and
+   * fades. Separate wrappers from the pointer parallax and the entrance
+   * keyframes (never a CSS animation and a var-driven transform on the same
+   * element). Browsers without scroll timelines simply skip it.
+   */
+  @supports (animation-timeline: scroll()) {
+    .hero-scroll-bg {
+      animation: hero-scroll-bg linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 100vh;
+    }
+
+    .hero-scroll-out {
+      animation: hero-scroll-out linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 80vh;
+    }
+  }
+
+  /* Marquee bands lean with scroll speed; <MotionDirector> writes --sv. */
+  .marquee-band {
+    --sv: 0;
+    transform: skewX(calc(var(--sv) * -7deg));
+  }
+
+  /* Route change: a black curtain with a silver edge lifts off the new page. */
+  .route-curtain {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    background-color: var(--color-ink);
+    animation: route-curtain 1.1s var(--ease-curtain) 0.05s both;
+  }
+
+  .route-curtain::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--color-cream), transparent);
+    box-shadow: 0 0 18px 2px rgb(244 244 246 / 0.35);
+  }
+
+  /*
+   * Custom cursor (fine pointers only; <Cursor> adds html.has-cursor). The
+   * ring trails the dot and grows over anything interactive; over elements
+   * with data-cursor it fills and shows that label.
+   */
+  html.has-cursor,
+  html.has-cursor * {
+    cursor: none !important;
+  }
+
+  .cursor-dot,
+  .cursor-ring {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 300;
+    pointer-events: none;
+    border-radius: 9999px;
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+
+  html.cursor-on .cursor-dot,
+  html.cursor-on .cursor-ring {
+    opacity: 1;
+  }
+
+  .cursor-dot {
+    width: 6px;
+    height: 6px;
+    margin: -3px 0 0 -3px;
+    background-color: var(--color-cream);
+    mix-blend-mode: difference;
+  }
+
+  html.cursor-on .cursor-ring.is-label ~ .cursor-dot {
+    opacity: 0;
+  }
+
+  .cursor-ring {
+    width: 38px;
+    height: 38px;
+    margin: -19px 0 0 -19px;
+  }
+
+  .cursor-ring-inner {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgb(244 244 246 / 0.55);
+    border-radius: inherit;
+    transition:
+      transform 0.5s var(--ease-out-expo),
+      background-color 0.4s ease-out,
+      border-color 0.4s ease-out;
+  }
+
+  .cursor-ring.is-link .cursor-ring-inner {
+    transform: scale(1.5);
+    border-color: var(--color-cream);
+  }
+
+  .cursor-ring.is-label .cursor-ring-inner {
+    transform: scale(2.4);
+    background-color: var(--color-cream);
+    border-color: var(--color-cream);
+  }
+
+  .cursor-ring.is-down .cursor-ring-inner {
+    transform: scale(0.8);
+  }
+
+  .cursor-ring.is-label.is-down .cursor-ring-inner {
+    transform: scale(2.1);
+  }
+
+  /* Sized against the 2.4x scale of the filled ring. */
+  .cursor-label {
+    font-size: 0.25rem;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-ink);
+    opacity: 0;
+    transition: opacity 0.3s ease-out;
+  }
+
+  .cursor-ring.is-label .cursor-label {
+    opacity: 1;
+  }
 }
 
 @utility display-xl {
-  font-size: clamp(2.5rem, 9vw, 7.5rem);
-  line-height: 0.92;
-  letter-spacing: -0.03em;
-  font-weight: 500;
+  /* Expanded cut is ~25% wider, so the size steps down to compensate. */
+  font-size: clamp(2.1rem, 7.2vw, 6.25rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  font-stretch: 125%;
   text-transform: uppercase;
+}
+
+/* Expanded width of the Archivo wdth axis, for marquees and big type. */
+@utility type-wide {
+  font-stretch: 125%;
+}
+
+/*
+ * Cool, muted grade for the large atmosphere photos (hero, break band,
+ * section backgrounds) so their warm casts sit inside the black/silver
+ * palette. Not for album covers or artist portraits — those are artwork.
+ * A filter is safe alongside the hero's transform keyframes.
+ */
+@utility photo-grade {
+  filter: saturate(0.55) contrast(1.08) brightness(0.95);
+}
+
+/* Polished-metal fill for bands and accents. */
+@utility bg-chrome {
+  background-image: linear-gradient(
+    180deg,
+    #f4f4f6 0%,
+    #e6e6e9 38%,
+    #66666e 52%,
+    #9999a1 70%,
+    #f4f4f6 100%
+  );
 }
 
 @utility label {
@@ -465,17 +1608,31 @@
     animation-duration: 96s !important;
   }
 
-  .intro-shine {
-    animation-duration: 6s !important;
+  .intro-shine-band,
+  .intro-bloom-band,
+  .intro-rim-glint,
+  .intro-hot {
+    animation-duration: 9s !important;
   }
+
+  .intro-flare {
+    animation-duration: 2s, 9s !important;
+  }
+
 
   /* One-shot entrances get calmer rather than disappearing. */
   .animate-hero-zoom {
     animation-duration: 4s !important;
   }
 
-  .intro-spin {
-    animation-duration: 2.4s !important;
+  .intro-zoom {
+    animation-duration: 4.5s !important;
+  }
+
+  /* The exit is user-triggered and tied to the 1s unmount timer, so it keeps
+     its own length rather than inheriting the slower entrance above. */
+  .intro-root.is-leaving .intro-zoom {
+    animation-duration: 1s !important;
   }
 
   /* Reveals still fade in, but travel a fraction of the distance. */
@@ -496,7 +1653,40 @@
   }
 
   [data-reveal="clip"]:not([data-visible]) {
-    clip-path: inset(0 0 0 0);
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
     transform: none;
+  }
+
+  /* Split text: same choreography, a fraction of the travel. */
+  [data-split="words"]:not([data-visible]) .sx-char {
+    transform: translateY(30%);
+  }
+
+  .sx-3d:not([data-visible]) .sx-char {
+    transform: translateY(0.08em) rotateX(-30deg) !important;
+    filter: none !important;
+  }
+
+  .sx-3d[data-settled]:hover .sx-char {
+    transform: translateY(-0.03em) !important;
+  }
+
+  [data-reveal="curtain"]:not([data-visible]) .curtain-img {
+    scale: 1.08;
+  }
+
+  [data-reveal="row"]:not([data-visible]) .row-in {
+    transform: translateY(0.4rem);
+  }
+
+  .route-curtain {
+    animation-duration: 1.6s !important;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .hero-scroll-out {
+      animation-name: hero-scroll-out-soft !important;
+    }
   }
 }

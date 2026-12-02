@@ -1,13 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { site } from "@/data/site";
 import { INTRO_DONE_EVENT } from "./intro-ready";
 
-const LOGO = "/images/logo-wordmark.png";
+const LOGO = "/images/logo.png";
 
 /** Number of silhouette slices stacked backwards in Z to build the extrusion. */
 const DEPTH = 26;
+
 
 export default function IntroOverlay() {
   // "idle" while the splash is up, "leaving" during the exit animation,
@@ -21,13 +22,17 @@ export default function IntroOverlay() {
     setPhase((current) => {
       if (current !== "idle") return current;
 
+      // Release the page mid-flight, while the logo fills the screen, so the
+      // hero's own zoom and the reveals are already playing as the overlay
+      // dissolves — the page appears from behind the letters, not after them.
+      // Dropping the class unlocks body scroll and un-pauses every animation
+      // held behind the overlay; the event releases the reveals.
+      // (.is-leaving keeps the overlay displayed once the class is gone.)
       timer.current = setTimeout(() => {
-        // Dropping the class unlocks body scroll and un-pauses every animation
-        // that was held behind the overlay; the event releases the reveals.
         document.documentElement.classList.remove("intro-pending");
         document.dispatchEvent(new Event(INTRO_DONE_EVENT));
-        setPhase("done");
-      }, 600);
+        timer.current = setTimeout(() => setPhase("done"), 500);
+      }, 500); // 500 + 500 = the 1s .is-leaving animation in globals.css
 
       return "leaving";
     });
@@ -97,13 +102,16 @@ export default function IntroOverlay() {
 
       // No pointer (touch, or the mouse has been still): drift on two sines
       // whose periods don't line up, so the motion never visibly repeats.
+      // Kept small and ramped in over the zoom, so the camera move reads as
+      // one calm glide rather than the logo wobbling on the way in.
       if (!gentle && now - lastPointer > 2500) {
-        targetX = 0.55 * Math.sin(t * 0.31) + 0.35 * Math.sin(t * 0.53);
-        targetY = 0.4 * Math.sin(t * 0.23) + 0.25 * Math.sin(t * 0.47);
+        const ramp = Math.min(1, t / 5);
+        targetX = ramp * (0.3 * Math.sin(t * 0.31) + 0.18 * Math.sin(t * 0.53));
+        targetY = ramp * (0.22 * Math.sin(t * 0.23) + 0.12 * Math.sin(t * 0.47));
       }
 
-      curX += (targetX - curX) * 0.06;
-      curY += (targetY - curY) * 0.06;
+      curX += (targetX - curX) * 0.045;
+      curY += (targetY - curY) * 0.045;
 
       root.style.setProperty("--px", (curX * amp).toFixed(4));
       root.style.setProperty("--py", (curY * amp).toFixed(4));
@@ -128,49 +136,87 @@ export default function IntroOverlay() {
       role="dialog"
       aria-modal="true"
       aria-label={`${site.name} intro`}
-      className={`intro-root fixed inset-0 z-[200] flex-col items-center justify-center gap-10 overflow-hidden bg-ink px-5 ${
+      className={`intro-root fixed inset-0 z-[200] flex-col items-center justify-center gap-10 overflow-hidden bg-black px-5 ${
         phase === "leaving" ? "is-leaving" : ""
       }`}
     >
       <div className="intro-stage relative">
-        {/* Flame bloom, centred on the logo rather than the whole overlay so
+        {/* Silver bloom, centred on the logo rather than the whole overlay so
             it doesn't wash out the tagline and button below. It drifts against
             the logo to deepen the parallax. */}
         <div aria-hidden className="intro-glow-layer pointer-events-none">
           <div className="intro-glow h-[32vmin] w-[76vmin] rounded-full bg-flame blur-[80px]" />
         </div>
 
-        <div className="intro-spin">
-          <div className="intro-tilt">
-            <div className="intro-logo">
-              {/* Extruded body: darkened copies marching away from the viewer. */}
-              {Array.from({ length: DEPTH }, (_, i) => (
-                <div
-                  key={i}
-                  aria-hidden
-                  className="intro-slab"
-                  style={{
-                    transform: `translateZ(calc(var(--intro-slice) * ${-(i + 1)}))`,
-                    filter: `brightness(${(0.44 - (i / DEPTH) * 0.36).toFixed(3)})`,
-                  }}
-                >
-                  <img src={LOGO} alt="" draggable={false} />
-                </div>
-              ))}
+        {/* Ring of light that rolls out when the face ignites. */}
+        <div aria-hidden className="intro-ring" />
 
-              {/* Front face — the only copy that carries the real colours. */}
-              <img src={LOGO} alt={site.name} draggable={false} fetchPriority="high" />
+        {/* zoom = the one-shot glide in from depth; push = the slow creep after. */}
+        <div className="intro-zoom">
+          <div className="intro-push">
+            <div className="intro-tilt">
+              <div className="intro-logo">
+                {/* Extruded body: darkened copies marching away from the
+                    viewer. --i drives both the resting depth and the forge,
+                    where the slices start far apart and converge. */}
+                {Array.from({ length: DEPTH }, (_, i) => (
+                  <div
+                    key={i}
+                    aria-hidden
+                    className="intro-slab"
+                    style={
+                      {
+                        "--i": i + 1,
+                        // Steel side walls: a bright bevel just behind the
+                        // face, falling off into shadow toward the back.
+                        filter: `brightness(${(0.78 - (i / DEPTH) * 0.62).toFixed(3)})`,
+                      } as CSSProperties
+                    }
+                  >
+                    <img src={LOGO} alt="" draggable={false} />
+                  </div>
+                ))}
 
-              <span aria-hidden className="intro-shine" />
+                {/* Front face. The img only gives the box its size and the alt
+                    text (it is transparent); the layers on top paint it, in the
+                    order the reveal plays: chrome, ignition flash, rim light,
+                    glint, flare. */}
+                <img
+                  src={LOGO}
+                  alt={site.name}
+                  draggable={false}
+                  fetchPriority="high"
+                  className="intro-face"
+                />
+                <span aria-hidden className="intro-halo" />
+                <span aria-hidden className="intro-dark" />
+                <span aria-hidden className="intro-chrome">
+                  <span className="intro-chrome-bands" />
+                  <span className="intro-chrome-sheen" />
+                </span>
+                <span aria-hidden className="intro-flash" />
+                <span aria-hidden className="intro-rim">
+                  <span className="intro-rim-band" />
+                  <span className="intro-rim-glint" />
+                </span>
+                <span aria-hidden className="intro-shine">
+                  <span className="intro-shine-band" />
+                </span>
+                {/* Hot spot that rides with the shine and spills past the edges. */}
+                <span aria-hidden className="intro-bloom">
+                  <span className="intro-bloom-band" />
+                </span>
+                <span aria-hidden className="intro-hot intro-hot-a" />
+                <span aria-hidden className="intro-hot intro-hot-b" />
+                <span aria-hidden className="intro-flare" />
+              </div>
             </div>
           </div>
         </div>
       </div>
 
       <div className="intro-drift">
-        <p className="label animate-fade-up text-center text-cream/70 [animation-delay:1.5s]">
-          {site.tagline}
-        </p>
+        <p className="label intro-tagline text-center text-cream/70">{site.tagline}</p>
       </div>
 
       <div className="intro-drift">
@@ -178,7 +224,7 @@ export default function IntroOverlay() {
           ref={buttonRef}
           type="button"
           onClick={enter}
-          className="label animate-fade-up border border-cream px-9 py-4 transition-colors duration-300 [animation-delay:1.8s] hover:border-flame hover:bg-flame focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flame"
+          className="btn-sweep label intro-enter border border-cream px-9 py-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-flame"
         >
           Enter site
         </button>

@@ -9,11 +9,11 @@ export default function SiteFooter() {
       <div className="mx-auto grid max-w-[1400px] gap-12 md:grid-cols-[1fr_auto_auto]">
         <Reveal variant="up" className="space-y-6">
           <Image
-            src="/images/logo-wordmark.png"
+            src="/images/logo.png"
             alt={site.name}
-            width={220}
-            height={60}
-            className="h-10 w-auto object-contain"
+            width={805}
+            height={734}
+            className="h-14 w-auto object-contain"
           />
           <div className="space-y-1 text-sm text-cream/70">
             <a

@@ -9,7 +9,7 @@ export default function NotFound() {
       </p>
       <Link
         href="/"
-        className="label animate-fade-up border border-cream px-7 py-3 transition-colors duration-300 [animation-delay:320ms] hover:border-flame hover:bg-flame"
+        className="label animate-fade-up border border-cream px-7 py-3 transition-colors duration-300 [animation-delay:320ms] hover:border-flame hover:bg-flame hover:text-ink"
       >
         Back home
       </Link>
