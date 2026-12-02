@@ -1,93 +1,74 @@
 import Image from "next/image";
 import Link from "next/link";
-import { events } from "@/data/events";
+import { allArtists, artists } from "@/data/artists";
+import { DEMO_FILL } from "@/data/demo";
+import { allReleases, releases } from "@/data/releases";
 import { nav, site, socials } from "@/data/site";
-import Magnetic from "./Magnetic";
-import Reveal from "./Reveal";
 import Arrow from "./Arrow";
+import DataToggle from "./DataToggle";
+import Reveal from "./Reveal";
 
+/** Black footer in Sun Eater's layout: logo, contact, links, menu, legal. */
 export default function SiteFooter() {
-  const mail = `mailto:${site.email.toLowerCase()}`;
-
   return (
-    <footer className="site-footer relative overflow-clip border-t border-cream/10 px-5 pt-24 md:px-10 md:pt-36">
-      <div aria-hidden className="footer-glow" />
-
-      <div className="relative mx-auto max-w-[1400px]">
-        <Reveal variant="fade" className="section-eyebrow mb-6 flex items-center gap-4">
-          <span className="label text-flame">({events.length ? "05" : "04"})</span>
-          <span aria-hidden className="section-rule" />
-          <span className="label text-cream/60">Get in touch</span>
+    <footer className="site-footer border-t border-cream/10 px-5 pt-16 md:px-10 md:pt-24">
+      <div className="mx-auto grid max-w-[1400px] grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.2fr)_repeat(3,minmax(0,1fr))]">
+        <Reveal variant="up">
+          <Link href="/" aria-label={`${site.name} — home`} className="inline-block">
+            <Image src="/images/logo.png" alt={site.name} width={805} height={734} className="h-16 w-auto object-contain" />
+          </Link>
+          <p className="label mt-6 max-w-[16rem] leading-relaxed text-cream/45">{site.tagline}</p>
         </Reveal>
 
-        <div className="flex flex-wrap items-end justify-between gap-10">
-          <Reveal variant="split" split="3d" as="p" className="display-xl max-w-4xl">
-            Let&apos;s work together
-          </Reveal>
-          <Reveal variant="rise3d" delay={300}>
-            <Magnetic strength={0.45}>
-              <a href={mail} className="footer-orb" data-cursor="Email" aria-label={`Email ${site.email.toLowerCase()}`}>
-                <svg viewBox="0 0 24 24" aria-hidden className="h-7 w-7">
-                  <path d="M5 19 19 5M9 5h10v10" fill="none" stroke="currentColor" strokeWidth="1.5" />
-                </svg>
-              </a>
-            </Magnetic>
-          </Reveal>
-        </div>
-
-        <Reveal variant="up" delay={200} className="mt-10">
-          <a href={mail} className="footer-email">
-            {site.email.toLowerCase()}
+        <Reveal variant="up" delay={100} className="space-y-3 text-sm leading-relaxed text-cream/70">
+          <p className="footer-head">Contact</p>
+          <p className="text-cream">{site.name}</p>
+          <p className="max-w-[16rem]">{site.address}</p>
+          <a href={`tel:${site.phone.replace(/[^+\d]/g, "")}`} className="link-line inline-block">
+            {site.phone}
           </a>
         </Reveal>
 
-        <div className="mt-20 grid grid-cols-1 gap-12 border-t border-cream/10 pt-12 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
-          <Reveal variant="up" className="space-y-5">
-            <Image src="/images/logo.png" alt={site.name} width={805} height={734} className="h-14 w-auto object-contain" />
-            <div className="space-y-1 text-sm text-cream/65">
-              <a href={`tel:${site.phone.replace(/[^+\d]/g, "")}`} className="link-line block w-fit">
-                {site.phone}
-              </a>
-              <p className="max-w-xs pt-2 leading-relaxed">{site.address}</p>
-            </div>
-          </Reveal>
+        <Reveal variant="up" delay={180} className="flex flex-col items-start gap-3 text-sm text-cream/70">
+          <p className="footer-head">Follow</p>
+          <a href={`mailto:${site.email.toLowerCase()}`} className="link-line break-all">
+            {site.email.toLowerCase()}
+          </a>
+          {socials.map((item) => (
+            <a
+              key={item.label}
+              href={item.href}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="link-line inline-flex items-center gap-1.5 capitalize"
+            >
+              {item.label.toLowerCase()} <Arrow className="text-cream/40" />
+            </a>
+          ))}
+        </Reveal>
 
-          <Reveal variant="up" delay={120} as="nav" className="flex flex-col gap-3">
-            <span className="label mb-2 text-cream/35">Navigate</span>
-            {nav.map((item) => (
-              <Link key={item.label} href={item.href} className="link-line label w-fit">
-                {item.label}
-              </Link>
-            ))}
-          </Reveal>
-
-          <Reveal variant="up" delay={220} className="flex flex-col gap-3">
-            <span className="label mb-2 text-cream/35">Follow</span>
-            {socials.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="link-line label w-fit text-cream/70"
-              >
-                {item.label} <Arrow />
-              </a>
-            ))}
-          </Reveal>
-        </div>
-      </div>
-
-      {/* Giant wordmark, letters flipping up as the footer arrives. */}
-      <div aria-hidden className="footer-word">
-        <Reveal variant="split" split="3d" as="span">
-          Rockstar
+        <Reveal variant="up" delay={260} className="flex flex-col items-start gap-3 text-sm text-cream/70">
+          <p className="footer-head">Menu</p>
+          <Link href="/" className="link-line capitalize">
+            home
+          </Link>
+          {nav.map((item) => (
+            <Link key={item.label} href={item.href} className="link-line capitalize">
+              {item.label.toLowerCase()}
+            </Link>
+          ))}
         </Reveal>
       </div>
 
-      <div className="relative mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 border-t border-cream/10 py-8">
+      <div className="mx-auto mt-16 flex max-w-[1400px] flex-wrap items-center justify-between gap-4 border-t border-cream/10 py-8 md:mt-20">
         <p className="label text-cream/40">{site.copyright}</p>
-        <a href="#main" className="link-line label text-cream/60">
+        {DEMO_FILL ? (
+          <DataToggle
+            real={`${artists.length} artists · ${releases.length} release${releases.length === 1 ? "" : "s"}`}
+            demo={`${allArtists.length} artists · ${allReleases.length} releases (repeated)`}
+          />
+        ) : null}
+        <a href="#main" className="link-line label inline-flex items-center gap-2 text-cream/60">
           Back to top <Arrow dir="up" />
         </a>
       </div>

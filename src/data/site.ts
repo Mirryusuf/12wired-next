@@ -22,12 +22,18 @@ export const site = {
   copyright: `© 2020–${new Date().getFullYear()} BY ROCKSTAR MUSIK INDONESIA`,
 };
 
+/**
+ * Main menu. The header splits it around the centred logo (which is the way
+ * home): the first half sits left of the logo, the rest on the right. The
+ * mobile menu adds HOME itself.
+ */
 export const nav = [
-  { label: "HOME", href: "/" },
+  { label: "RELEASES", href: "/releases" },
   { label: "ARTISTS", href: "/artists" },
-  { label: "ABOUT", href: "/#about" },
   // Only while there are dates to show (the Events section hides itself too).
   ...(events.length ? [{ label: "EVENTS", href: "/#events" }] : []),
+  { label: "ABOUT", href: "/#about" },
+  { label: "CONTACT", href: "/#contact" },
 ];
 
 export const socials = [

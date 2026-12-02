@@ -29,9 +29,22 @@ each entry generates its own detail page via `generateStaticParams` **and** its
 `sitemap.xml` entry. `src/app/sitemap.ts` and `robots.ts` read the same modules, so
 adding an event is a one-file change.
 While `events` is empty the Events section, the EVENTS nav link and the "Live dates"
-stat all hide themselves, and section numbers shift down — so re-adding dates needs no
-component changes. Artist photos live in `public/images/artists/`; `artists[].photos`
-feeds the spotlight on /artists and every distinct image feeds the hero's cover ring.
+stat all hide themselves, so re-adding dates needs no component changes. `artists.ts`
+works the same way: each entry gets a card, a `/artists/<slug>` page and a sitemap
+entry; `photos` feeds that page's photo slider and the home slider's art. A release
+links to its artist page when its `artist` matches an artist's `name`.
+
+**Demo data (`src/data/demo.ts`).** While `DEMO_FILL` is true, `demoArtists` /
+`demoReleases` are copies of the real entries (nothing invented) rendered after them in
+`allArtists` / `allReleases`, each flagged `demo` → `data-demo`. A footer toggle flips
+`demo-on` on `<html>` (remembered in localStorage, applied pre-paint by the boot script)
+and CSS hides `[data-demo]` without it, `[data-real]` with it. Grids and counts must be
+rendered for both states at once (see `ArtistGrid`'s two column counts). The hero and the
+sitemap use the real lists only. **Set `DEMO_FILL = false` before launch.**
+
+The layout follows three Indonesian label sites the client chose as references (Juni
+Records, Alfa Records, Sun Eater): opening slider, cover and artist grids, a catalogue
+page with sort/filter, artist pages, black footer. The header is our own.
 
 ### Tailwind v4, no config file
 
@@ -48,59 +61,59 @@ element — and because `animation` is a shorthand, the utility also re-asserts
 `animation` inside the component class instead of using an `animate-*` utility, or use
 `!important` (which is why the reduced-motion overrides all carry it).
 
-Section styles live in `src/app/redesign.css` (imported at the top of `globals.css`, all
+Section styles live in `src/app/site.css` (imported at the top of `globals.css`, all
 inside `@layer components`); `globals.css` keeps the theme, the intro overlay, the reveal
-rules and the shared motion system.
+rules and the shared motion system. **Give every grid an explicit base column**
+(`grid-cols-1`, or `minmax(0,…)` tracks): a grid with no template sizes its implicit
+column to min-content, so one unbreakable line (an email address) widens the whole phone
+layout past the screen — that shipped once.
 
 ### The animation system
 
-Three independent mechanisms, deliberately kept apart:
+Kept deliberately calm — the client wanted elegant, not showy:
 
 1. **Scroll reveals** — `<Reveal>` stamps `data-reveal="<variant>"` and adds
    `data-visible` on intersection; the from/to pairs are `[data-reveal]` rules in
-   `globals.css`. All instances share **one** module-level `IntersectionObserver`.
-2. **Pointer parallax** — `<PointerField>` publishes the cursor as `--px`/`--py`
-   (-1..1) from an eased rAF loop that pauses when off-screen; CSS leans on those vars
-   (`.hero-par-bg`, `.orbit-tilt`, `.gallery-par`, `.intro-tilt`). `<Card3D>` does the
-   same per-card with `--tx`/`--ty` (plus `--gx`/`--gy` for the glare), writing the vars
-   straight from the event and letting a short CSS transition smooth it — no rAF, so a
-   page full of cards stays cheap. `.c3d` keeps `preserve-3d` so children can sit at
-   `depth-1`/`depth-2`; that means **no overflow:hidden on `.c3d`** (clip an inner
-   wrapper) and **nothing at negative Z inside it** (it renders behind the card's own
-   background). A class that sets `transition` on a `.c3d` element must re-list
-   `transform`, or the tilt loses its smoothing.
-3. **Keyframes** — entry/ambient only (marquee, hero zoom, intro spin, fade-ups).
+   `globals.css` (base variants) and `site.css` (`media`). All instances share **one**
+   module-level `IntersectionObserver`. Variants: `up`, `fade`, `row` (the divider draws,
+   then `.row-in` rises), `media` (the `.media` child wipes open upward while its image
+   settles from a zoom) and `split` (string children: `split="words"` masks each word).
+   Descendant transitions read `--reveal-delay`, which `<Reveal>` sets alongside
+   `transitionDelay`. **Never put clip-path on the observed element itself**: Chrome's
+   IntersectionObserver intersects against the clipped area, so a fully clipped target
+   never fires and stays hidden — that is why `media` clips a child.
+2. **Hover** — cards (`.card`/`.group`) zoom the image with the `scale` property, dim it
+   and draw a thin inner frame (`.card-frame`, after Juni). Media images keep **one**
+   transition list (`.media img`: transform for the reveal, scale for hover, filter), so
+   don't add another `transition` on them or one of the three loses its easing.
+3. **Keyframes** — entry/ambient only (hero settle-zoom, header slide-in, intro).
 
-On top of those, `<Reveal>` has richer variants: `rise3d` (panels rise out of a
-backward tilt), `row` (list rows: the divider draws, then `.row-in` rises) and `split` (string
-children only: `split="words"` masks each word; `split="3d"` builds chrome letters —
-the `.sx-char` glyph is the text-shadow extrusion, `.sx-face` the gradient face on
-top, and `data-settled` switches to short hover delays once the entrance is done).
-Descendant transitions read `--reveal-delay`, which `<Reveal>` sets alongside
-`transitionDelay`. **Never put clip-path on the observed element itself**: Chrome's
-IntersectionObserver intersects against the clipped area, so a fully clipped target
-never fires and stays hidden — that bug shipped once with the old `clip` headings.
+`<HeroSlider>` autoplays only after the intro is dismissed (`whenIntroReady`) and pauses
+on hover/focus and in a hidden tab. Its timer is the active dot in the bottom control
+bar, filling via CSS (`.hero-slider.is-ready .hs-dot.is-active::after`); `is-paused`
+freezes it. The header is deliberately *not* Juni's centred-logo layout — the client
+found that too close to the reference — so keep it as logo + wordmark left, menu and
+Contact pill right. `<PageTransition>` adds the route curtain (skipped on
+first load).
 
-Site-wide extras: `<Cursor>` (fine pointers only; `data-cursor="Label"` gives the
-ring a label; a faint light pool rides with it), `<Ambient>` (grain + scroll-progress
-hairline), `<MotionDirector>` (scroll velocity → `--sv` skew and playbackRate on
-`.marquee-band`), `<Magnetic>` (buttons pulled toward the cursor), and
-`<PageTransition>`'s route curtain (skipped on first load). Scroll-linked effects (hero
-drift, the stage window standing up, the gallery's depth float, the progress bar) use
-`animation-timeline: scroll()/view()` on their own wrappers and simply don't run where
-unsupported.
+**Shimmer + pointer effects.** Headings shimmer per word (`.title-xl .sx-char` etc. —
+background-clip:text can't reach into transformed children, so the gradient sits on
+each word, staggered by `--ci`). `<Interactions>` (mounted once in the layout) is ONE
+delegated pointermove listener: it tilts `.card-media, .hs-art, .feature-sleeve,
+.enquiry-card, .artist-hero-art` (`--rx/--ry`, glare `--gx/--gy`, `data-hover`) and
+pulls buttons with `--mgx/--mgy` → `translate`. Keep those names unique: `--mx/--my`
+already belong to `<PointerGlow>` on the contact section, and a shared name made every
+button inside it inherit a percentage offset. A rule that sets `transition` on one of
+these elements must re-list `transform` (or `translate`), or the effect loses easing.
+Keep it subtle — the client asked for elegant first.
+
+Arrows are the `<Arrow>` SVG component, never the ↗ → ← ↑ characters: iOS Safari draws
+some of them (↗) as a colour emoji in a blue box.
 
 **Sticky needs an unclipped ancestor chain.** `overflow: hidden` on any ancestor makes it
 the sticky element's scroll container, which silently offsets or breaks `position:
-sticky` (the event page's left rail sat 128px low because of it). Sections that hold a
-sticky element use `overflow-x-clip` (clip does not create a scroll container); `<main>`
-carries it too, so decorative glows can overflow sideways without widening the page.
-
-The marquees rely on the track being **two byte-identical halves**, so spacing lives in
-each item's padding, never a flex `gap` — a gap also lands between the two halves,
-putting the wrap half a gap off and producing a visible jump. The half must also be at
-least a viewport wide or a blank gap appears at the seam. `<CrossMarquee>` rotates the
-bands on wrapper divs because `.marquee-band` itself carries the velocity skew.
+sticky`. Use `overflow-x-clip` (clip does not create a scroll container); `<main>`
+carries it so decorative overflow never widens the page. The header is `sticky`, in flow.
 
 **Never put a CSS animation and a var-driven transform on the same element.** The
 animation wins and the parallax silently dies. Wrap instead: the parallax translate goes
@@ -154,7 +167,7 @@ the endpoints must be recomputed or the glint never crosses the letters.
 explicit decision for this site is that the running text, the glint and the hero settle
 are part of its identity, so under the preference they keep running at roughly half
 speed, reveals travel a fraction of the distance, and pointer parallax drops to ~35%
-amplitude (scaled in JS inside `PointerField`, `Card3D`, `Magnetic` and `IntroOverlay`). The
+amplitude (scaled in JS inside `IntroOverlay`). The
 override lives in one `@media` block at the bottom of `globals.css`.
 
 This was arrived at after two stricter versions: a blanket `*` rule that killed every

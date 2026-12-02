@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import { Archivo } from "next/font/google";
-import Ambient from "@/components/Ambient";
-import Cursor from "@/components/Cursor";
+import Interactions from "@/components/Interactions";
 import IntroOverlay from "@/components/IntroOverlay";
-import MotionDirector from "@/components/MotionDirector";
 import PageTransition from "@/components/PageTransition";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
+import { DEMO_FILL, DEMO_STORAGE_KEY } from "@/data/demo";
 import { site } from "@/data/site";
 import "./globals.css";
 
@@ -53,14 +52,18 @@ export default function RootLayout({
         <script
           dangerouslySetInnerHTML={{
             __html:
-              'try{if(location.pathname==="/")document.documentElement.classList.add("intro-pending")}catch(e){}',
+              'try{if(location.pathname==="/")document.documentElement.classList.add("intro-pending")}catch(e){}' +
+              // Demo-data toggle (see data/demo.ts): on unless the visitor chose "real".
+              (DEMO_FILL
+                ? `try{if(localStorage.getItem("${DEMO_STORAGE_KEY}")!=="real")document.documentElement.classList.add("demo-on")}catch(e){document.documentElement.classList.add("demo-on")}`
+                : ""),
           }}
         />
 
         {/* Without JS the reveal elements would never get data-visible, so pin
             them to their visible state. */}
         <noscript>
-          <style>{`[data-reveal],[data-reveal] .sx-char,[data-reveal] .row-in,[data-reveal] .curtain-caption{opacity:1!important;transform:none!important;filter:none!important;-webkit-mask:none!important;mask:none!important}[data-reveal] .tilt-card{clip-path:none!important}[data-reveal] .curtain-img{scale:none!important}[data-reveal=row]::after{transform:none!important}`}</style>
+          <style>{`[data-reveal],[data-reveal] .sx-char,[data-reveal] .row-in,[data-reveal] .curtain-caption{opacity:1!important;transform:none!important;filter:none!important;-webkit-mask:none!important;mask:none!important}[data-reveal] .tilt-card{clip-path:none!important}[data-reveal] .curtain-img{scale:none!important}[data-reveal=row]::after{transform:none!important}[data-reveal] .media{clip-path:none!important}[data-reveal] .media img{transform:none!important}`}</style>
         </noscript>
 
         <a
@@ -70,9 +73,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <IntroOverlay />
-        <Cursor />
-        <Ambient />
-        <MotionDirector />
+        <Interactions />
         <SiteHeader />
         <main id="main" className="overflow-x-clip">
           <PageTransition>{children}</PageTransition>

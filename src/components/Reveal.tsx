@@ -17,7 +17,9 @@ type Variant =
   /** Text split into words/letters that animate individually — see `split`. */
   | "split"
   /** Rises toward the viewer out of a backward tilt (cards, panels). */
-  | "rise3d";
+  | "rise3d"
+  /** Image wipes open upward from its `.media` child while the picture settles. */
+  | "media";
 
 type RevealProps = {
   children: React.ReactNode;
@@ -35,6 +37,8 @@ type RevealProps = {
   /** Element to render. Defaults to a div; pass "li" inside lists. */
   as?: React.ElementType;
   className?: string;
+  /** Marks demo-data copies (data-demo): hidden unless the footer toggle is on Demo. */
+  demo?: boolean;
 };
 
 /**
@@ -108,6 +112,7 @@ export default function Reveal({
   delay = 0,
   as,
   className,
+  demo,
 }: RevealProps) {
   const ref = useRef<HTMLElement>(null);
   const [visible, setVisible] = useState(false);
@@ -174,6 +179,7 @@ export default function Reveal({
       data-split={text ? split : undefined}
       data-visible={visible ? "" : undefined}
       data-settled={settled ? "" : undefined}
+      data-demo={demo ? "" : undefined}
       style={style}
       {...tilt}
     >
