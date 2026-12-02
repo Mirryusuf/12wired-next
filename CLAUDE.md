@@ -28,6 +28,10 @@ Everything the site displays comes from `src/data/`. `events.ts` is the one with
 each entry generates its own detail page via `generateStaticParams` **and** its
 `sitemap.xml` entry. `src/app/sitemap.ts` and `robots.ts` read the same modules, so
 adding an event is a one-file change.
+While `events` is empty the Events section, the EVENTS nav link and the "Live dates"
+stat all hide themselves, and section numbers shift down — so re-adding dates needs no
+component changes. Artist photos live in `public/images/artists/`; `artists[].photos`
+feeds the spotlight on /artists and every distinct image feeds the hero's cover ring.
 
 ### Tailwind v4, no config file
 

@@ -1,18 +1,28 @@
 /**
- * The /artists page content was not part of the download. These names are the
- * ones that appear on the home page (releases + event line-ups).
+ * The Rockstar Musik Indonesia roster. `image` is optional — an artist
+ * without one gets a chrome monogram until a photo is added.
  */
-export type Artist = { name: string; image?: string };
+export type Artist = {
+  name: string;
+  /** Main portrait (roster hover card, release-section cards). */
+  image?: string;
+  /** Every photo of the artist, main one first — used by the spotlight on /artists. */
+  photos?: string[];
+};
 
 export const artists: Artist[] = [
-  { name: "MANJA", image: "/images/releases/manja-still-young.jpg" },
-  { name: "BRIE", image: "/images/releases/brie-gold.png" },
-  { name: "VOICE OF BACEPROT", image: "/images/releases/vob-retas.jpg" },
-  { name: "MARIO ZWINKLE", image: "/images/about-mario-zwinkle.png" },
-  { name: "ELEANOR WHISPER" },
-  { name: "HEYLO JEYLO" },
-  { name: "SUISEI" },
-  { name: "ANNISYA" },
-  { name: "TRIPOV" },
-  { name: "CAECILLIA" },
+  {
+    name: "GIA SABILA",
+    image: "/images/artists/gia-sabila-1.jpg",
+    photos: ["/images/artists/gia-sabila-1.jpg", "/images/artists/gia-sabila-2.jpg"],
+  },
+  {
+    name: "STATELINES",
+    image: "/images/artists/statelines-2.jpg",
+    photos: [
+      "/images/artists/statelines-1.jpg",
+      "/images/artists/statelines-2.jpg",
+      "/images/artists/statelines-3.jpg",
+    ],
+  },
 ];

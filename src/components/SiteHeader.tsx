@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { nav, site, socials } from "@/data/site";
 import Magnetic from "./Magnetic";
+import Arrow from "./Arrow";
 
 export default function SiteHeader() {
   const pathname = usePathname();
@@ -156,7 +157,7 @@ export default function SiteHeader() {
                   rel="noreferrer noopener"
                   className="label text-cream/60 transition-colors hover:text-cream"
                 >
-                  {item.label} ↗
+                  {item.label} <Arrow />
                 </a>
               ))}
             </div>

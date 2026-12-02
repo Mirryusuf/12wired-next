@@ -10,11 +10,14 @@ import Magnetic from "./Magnetic";
 import Reveal from "./Reveal";
 import SectionHead from "./SectionHead";
 import { stagger } from "./stagger";
+import Arrow from "./Arrow";
 
+// "Live dates" only once there are some; until then the founding year fills
+// the third slot (00 live dates would read as a dead label).
 const stats = [
   { label: "Artists", value: artists.length },
   { label: "Releases", value: releases.length },
-  { label: "Live dates", value: events.length },
+  events.length ? { label: "Live dates", value: events.length } : { label: "Founded", value: 2020 },
 ];
 
 export default function About() {
@@ -22,9 +25,9 @@ export default function About() {
     <section id="about" className="relative scroll-mt-20 overflow-hidden px-5 py-24 md:px-10 md:py-36">
       <div aria-hidden className="section-glow section-glow-left" />
       <div className="relative mx-auto max-w-[1400px]">
-        <SectionHead index="04" label="About" title="The label" aside={site.name} />
+        <SectionHead index={events.length ? "04" : "03"} label="About" title="The label" aside={site.name} />
 
-        <div className="grid items-center gap-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-24">
+        <div className="grid grid-cols-1 items-center gap-20 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-24">
           <div>
             <Reveal
               variant="split"
@@ -58,7 +61,7 @@ export default function About() {
             <Reveal variant="up" delay={300} className="mt-12 flex flex-wrap gap-4">
               <Magnetic>
                 <Link href="/artists" className="btn-chrome label">
-                  Meet the roster <span aria-hidden>→</span>
+                  Meet the roster <Arrow dir="right" />
                 </Link>
               </Magnetic>
               <Magnetic>
@@ -79,8 +82,8 @@ export default function About() {
               <span aria-hidden className="portrait-frame" />
               <span className="portrait-clip">
                 <Image
-                  src="/images/about-mario-zwinkle.png"
-                  alt="Mario Zwinkle"
+                  src="/images/artists/gia-sabila-2.jpg"
+                  alt="Gia Sabila"
                   fill
                   sizes="(min-width: 1024px) 30vw, 90vw"
                   className="object-cover"
@@ -99,7 +102,7 @@ export default function About() {
                 </svg>
                 <Image src="/images/logo-icon.png" alt="" width={40} height={40} className="badge-logo" />
               </span>
-              <span className="portrait-caption depth-1 label">Mario Zwinkle</span>
+              <span className="portrait-caption depth-1 label">Gia Sabila</span>
             </Card3D>
           </Reveal>
         </div>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Magnetic from "@/components/Magnetic";
 import Reveal from "@/components/Reveal";
+import Arrow from "@/components/Arrow";
 
 export default function NotFound() {
   return (
@@ -15,7 +16,7 @@ export default function NotFound() {
       <Reveal variant="up" delay={450}>
         <Magnetic>
           <Link href="/" className="btn-chrome label">
-            Back home <span aria-hidden>→</span>
+            Back home <Arrow dir="right" />
           </Link>
         </Magnetic>
       </Reveal>

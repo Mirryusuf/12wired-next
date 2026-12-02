@@ -706,7 +706,8 @@
     height: var(--w);
     overflow: hidden;
     border-radius: 6px;
-    transform: rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(calc(var(--w) * 1.85));
+    /* Radius grows with the item count so spacing stays even (1.85w at n=10). */
+    transform: rotateY(calc(var(--i) * 360deg / var(--n))) translateZ(calc(var(--w) * max(var(--n) * 0.185, 1.45)));
     backface-visibility: hidden;
     box-shadow:
       0 0 0 1px rgb(255 255 255 / 0.1),
@@ -1230,7 +1231,7 @@
     right: 1.5rem;
     bottom: 0.5rem;
     z-index: 0;
-    font-size: clamp(8rem, 18vw, 16rem);
+    font-size: clamp(5rem, 24vw, 16rem);
     font-weight: 700;
     font-stretch: 125%;
     line-height: 1;
@@ -1241,6 +1242,13 @@
        inside a preserve-3d card renders behind the card's background. */
     transform: translateZ(2px);
     transition: -webkit-text-stroke-color 0.6s ease-out;
+  }
+
+  /* Phones: no room for it beside the footer row. */
+  @media (max-width: 639px) {
+    .ticket-ghost {
+      display: none;
+    }
   }
 
   .ticket:hover .ticket-ghost {
@@ -1284,6 +1292,7 @@
   }
 
   .ticket-title {
+    overflow-wrap: anywhere;
     font-size: 1.15rem;
     font-weight: 600;
     line-height: 1.2;
@@ -1298,6 +1307,8 @@
   }
 
   .ticket-tag {
+    max-width: 100%;
+    overflow-wrap: anywhere;
     padding: 0.4rem 0.85rem;
     border: 1px solid rgb(244 244 246 / 0.2);
     border-radius: 9999px;
@@ -1326,7 +1337,9 @@
       rotate 0.7s var(--ease-out-expo);
   }
 
-  .group:hover .arrow-orb {
+  .group:hover .arrow-orb,
+  .group:active .arrow-orb,
+  .group:focus-visible .arrow-orb {
     border-color: var(--color-cream);
     background-color: var(--color-cream);
     color: var(--color-ink);
@@ -1389,7 +1402,9 @@
     transition: transform 0.9s var(--ease-out-expo);
   }
 
-  .group:hover .date-cube-inner {
+  .group:hover .date-cube-inner,
+  .group:active .date-cube-inner,
+  .group:focus-visible .date-cube-inner {
     transform: translateZ(calc(var(--s) / -2)) rotateX(-90deg);
   }
 
@@ -1800,6 +1815,100 @@
     font-weight: 700;
     font-stretch: 125%;
     line-height: 1;
+  }
+
+  /* Roster cards under a short tracklist (Releases). */
+  .roster-card {
+    border-radius: 14px;
+    box-shadow: 0 30px 60px rgb(0 0 0 / 0.5);
+  }
+
+  .roster-card-clip {
+    position: relative;
+    display: block;
+    aspect-ratio: 3 / 4;
+    overflow: hidden;
+    border-radius: 14px;
+  }
+
+  .roster-card-shade {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgb(0 0 0 / 0.8), transparent 55%);
+  }
+
+  .roster-card-name {
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    font-size: clamp(1rem, 1.7vw, 1.45rem);
+    font-weight: 700;
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  /* Half-column title: sized so a ten-letter name fits beside the photos. */
+  .spot-name {
+    font-size: clamp(2rem, 9vw, 4.75rem);
+    font-weight: 600;
+    font-stretch: 125%;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  @media (min-width: 1024px) {
+    .spot-name {
+      font-size: clamp(2.5rem, 4.6vw, 4.75rem);
+    }
+  }
+
+  /* Artist spotlight: a stack of photos at different angles and depths. */
+  .spot-stack {
+    position: relative;
+    aspect-ratio: 1 / 1.08;
+  }
+
+  .spot-main {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 72%;
+  }
+
+  .spot-side {
+    position: absolute;
+    z-index: 2;
+  }
+
+  .spot-side-1 {
+    right: 0;
+    bottom: 0;
+    width: 46%;
+    transform: rotate(5deg);
+  }
+
+  .spot-side-2 {
+    right: 3%;
+    top: 4%;
+    z-index: 1;
+    width: 36%;
+    transform: rotate(-7deg);
+  }
+
+  .spot-photo {
+    border-radius: 14px;
+    box-shadow:
+      0 40px 80px rgb(0 0 0 / 0.6),
+      0 0 0 1px rgb(255 255 255 / 0.08);
+  }
+
+  .spot-clip {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    border-radius: 14px;
   }
 
   /* --- Misc pages ---------------------------------------------------- */

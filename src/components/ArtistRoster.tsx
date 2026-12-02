@@ -75,7 +75,7 @@ export default function ArtistRoster() {
                 </span>
                 <span className="roster-name type-wide">{artist.name}</span>
                 <span className="label hidden text-cream/45 sm:block">
-                  {count ? `${count} release${count > 1 ? "s" : ""}` : "Live act"}
+                  {count ? `${count} release${count > 1 ? "s" : ""}` : "Artist"}
                 </span>
               </div>
             </Reveal>

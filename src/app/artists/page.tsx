@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import ArtistRoster from "@/components/ArtistRoster";
+import ArtistSpotlight from "@/components/ArtistSpotlight";
 import CrossMarquee from "@/components/CrossMarquee";
 import SectionHead from "@/components/SectionHead";
 import { artists } from "@/data/artists";
+import { site } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "ARTISTS",
@@ -25,10 +27,15 @@ export default function ArtistsPage() {
         </div>
       </section>
       <CrossMarquee
-        a={artists.slice(0, 5).map((a) => a.name).join(" ✦ ")}
-        b={artists.slice(5).map((a) => a.name).join(" ✦ ")}
+        a={artists.map((a) => a.name).join(" ✦ ")}
+        b={site.tagline}
       />
-      <div className="h-16 md:h-24" />
+      <section className="relative overflow-x-clip px-5 py-24 md:px-10 md:py-36">
+        <div aria-hidden className="section-glow section-glow-left" />
+        <div className="relative mx-auto max-w-[1400px]">
+          <ArtistSpotlight />
+        </div>
+      </section>
     </>
   );
 }

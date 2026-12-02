@@ -31,7 +31,7 @@ export default function SectionHead({
           {title}
         </Reveal>
         {aside ? (
-          <Reveal variant="up" delay={350} as="p" className="label max-w-xs leading-relaxed text-cream/55 md:text-right">
+          <Reveal variant="up" delay={350} as="p" className="label max-w-xs leading-relaxed text-cream/55 lg:text-right">
             {aside}
           </Reveal>
         ) : null}

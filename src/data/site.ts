@@ -1,3 +1,5 @@
+import { events } from "./events";
+
 export const site = {
   name: "Rockstar Musik Indonesia",
   tagline: "WHERE TALENT MEETS OPPORTUNITIES",
@@ -24,7 +26,8 @@ export const nav = [
   { label: "HOME", href: "/" },
   { label: "ARTISTS", href: "/artists" },
   { label: "ABOUT", href: "/#about" },
-  { label: "EVENTS", href: "/#events" },
+  // Only while there are dates to show (the Events section hides itself too).
+  ...(events.length ? [{ label: "EVENTS", href: "/#events" }] : []),
 ];
 
 export const socials = [

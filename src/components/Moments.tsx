@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { CSSProperties } from "react";
+import { events } from "@/data/events";
 import { moments } from "@/data/moments";
 import Card3D from "./Card3D";
 import PointerField from "./PointerField";
@@ -19,13 +20,13 @@ export default function Moments() {
   return (
     <section id="moments" className="relative scroll-mt-20 overflow-hidden px-5 py-24 md:px-10 md:py-36">
       <div aria-hidden className="absolute inset-0">
-        <Image src="/images/moments-bg.jpg" alt="" fill sizes="100vw" className="photo-grade object-cover opacity-15" />
+        <Image src="/images/artists/statelines-2.jpg" alt="" fill sizes="100vw" className="photo-grade object-cover opacity-15" />
         <div className="absolute inset-0 bg-gradient-to-b from-ink via-ink/80 to-ink" />
       </div>
 
       <div className="relative mx-auto max-w-[1400px]">
         <SectionHead
-          index="03"
+          index={events.length ? "03" : "02"}
           label="Gallery"
           title="Moments"
           aside="Move your cursor — the wall moves with you"

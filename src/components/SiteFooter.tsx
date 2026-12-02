@@ -1,8 +1,10 @@
 import Image from "next/image";
 import Link from "next/link";
+import { events } from "@/data/events";
 import { nav, site, socials } from "@/data/site";
 import Magnetic from "./Magnetic";
 import Reveal from "./Reveal";
+import Arrow from "./Arrow";
 
 export default function SiteFooter() {
   const mail = `mailto:${site.email.toLowerCase()}`;
@@ -13,7 +15,7 @@ export default function SiteFooter() {
 
       <div className="relative mx-auto max-w-[1400px]">
         <Reveal variant="fade" className="section-eyebrow mb-6 flex items-center gap-4">
-          <span className="label text-flame">(05)</span>
+          <span className="label text-flame">({events.length ? "05" : "04"})</span>
           <span aria-hidden className="section-rule" />
           <span className="label text-cream/60">Get in touch</span>
         </Reveal>
@@ -39,7 +41,7 @@ export default function SiteFooter() {
           </a>
         </Reveal>
 
-        <div className="mt-20 grid gap-12 border-t border-cream/10 pt-12 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="mt-20 grid grid-cols-1 gap-12 border-t border-cream/10 pt-12 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)]">
           <Reveal variant="up" className="space-y-5">
             <Image src="/images/logo.png" alt={site.name} width={805} height={734} className="h-14 w-auto object-contain" />
             <div className="space-y-1 text-sm text-cream/65">
@@ -69,7 +71,7 @@ export default function SiteFooter() {
                 rel="noreferrer noopener"
                 className="link-line label w-fit text-cream/70"
               >
-                {item.label} <span aria-hidden>↗</span>
+                {item.label} <Arrow />
               </a>
             ))}
           </Reveal>
@@ -86,7 +88,7 @@ export default function SiteFooter() {
       <div className="relative mx-auto flex max-w-[1400px] flex-wrap items-center justify-between gap-4 border-t border-cream/10 py-8">
         <p className="label text-cream/40">{site.copyright}</p>
         <a href="#main" className="link-line label text-cream/60">
-          Back to top <span aria-hidden>↑</span>
+          Back to top <Arrow dir="up" />
         </a>
       </div>
     </footer>

@@ -7,6 +7,7 @@ import DateCube from "@/components/DateCube";
 import Reveal from "@/components/Reveal";
 import { stagger } from "@/components/stagger";
 import { site } from "@/data/site";
+import Arrow from "@/components/Arrow";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -58,13 +59,13 @@ export default async function EventDetailsPage({ params }: Params) {
     <article className="relative overflow-x-clip px-5 pb-24 pt-32 md:px-10 md:pb-36 md:pt-44">
       <div aria-hidden className="section-glow section-glow-right" />
 
-      <div className="relative mx-auto grid max-w-[1400px] gap-14 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-20">
+      <div className="relative mx-auto grid grid-cols-1 max-w-[1400px] gap-14 lg:grid-cols-[minmax(0,0.75fr)_minmax(0,1.25fr)] lg:gap-20">
         {/* Left rail: stays put while the details scroll. */}
         <aside className="self-start lg:sticky lg:top-32">
           <Reveal variant="fade">
             <Link href="/#events" className="link-line label group text-cream/60">
               <span aria-hidden className="inline-block transition-transform duration-500 ease-out-expo group-hover:-translate-x-1.5">
-                ←
+                <Arrow dir="left" />
               </span>{" "}
               All events
             </Link>
@@ -107,7 +108,7 @@ export default async function EventDetailsPage({ params }: Params) {
             {event.title}
           </Reveal>
 
-          <dl className="mt-12 grid gap-5 sm:grid-cols-2">
+          <dl className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2">
             {facts.map((fact, i) => (
               <Reveal key={fact.label} variant="rise3d" delay={260 + i * 100}>
                 <Card3D innerClassName="glass-card h-full">
@@ -156,7 +157,7 @@ export default async function EventDetailsPage({ params }: Params) {
                   <span className="ticket-tag label mt-4 inline-block">{next.city}</span>
                 </span>
                 <span aria-hidden className="arrow-orb">
-                  ↗
+                  <Arrow />
                 </span>
               </Card3D>
             </Link>

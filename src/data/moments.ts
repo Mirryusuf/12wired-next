@@ -1,13 +1,12 @@
 /**
- * The MOMENTS gallery images are loaded lazily on the live site, so they were
- * not part of the downloaded assets. These are the photos that *were* in the
- * download — swap `src` for the real gallery shots when you have them.
+ * Photos on the MOMENTS gallery wall (home page). The wall has four slots,
+ * each with its own shape — see `.gallery-slot-*` in redesign.css.
  */
 export type Moment = { src: string; alt: string };
 
 export const moments: Moment[] = [
-  { src: "/images/break-manja.jpg", alt: "MANJA live" },
-  { src: "/images/about-mario-zwinkle.png", alt: "Mario Zwinkle" },
-  { src: "/images/hero-still-young.jpg", alt: "MANJA — Still Young" },
-  { src: "/images/moments-bg.jpg", alt: "Rockstar Musik Indonesia on stage" },
+  { src: "/images/artists/statelines-3.jpg", alt: "Statelines" },
+  { src: "/images/artists/statelines-1.jpg", alt: "Statelines" },
+  { src: "/images/artists/gia-sabila-2.jpg", alt: "Gia Sabila" },
+  { src: "/images/artists/gia-sabila-1.jpg", alt: "Gia Sabila" },
 ];

@@ -6,6 +6,7 @@ import DateCube from "./DateCube";
 import Reveal from "./Reveal";
 import SectionHead from "./SectionHead";
 import { stagger } from "./stagger";
+import Arrow from "./Arrow";
 
 /**
  * Tour dates as a bento of 3D tickets: the next show is a double-size
@@ -13,6 +14,9 @@ import { stagger } from "./stagger";
  * its date cube rolls over on hover.
  */
 export default function Events() {
+  // No dates yet: leave the section out entirely (nav hides EVENTS too).
+  if (!events.length) return null;
+
   return (
     <section id="events" className="relative scroll-mt-20 px-5 py-24 md:px-10 md:py-36">
       <div aria-hidden className="section-glow section-glow-right" />
@@ -24,7 +28,7 @@ export default function Events() {
           aside={`${events.length} dates — from Jakarta to Bangkok and Kaohsiung`}
         />
 
-        <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+        <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
           {events.map((event, i) => {
             const featured = i === 0;
             return (
@@ -67,7 +71,7 @@ export default function Events() {
                     <span className="ticket-foot relative z-[1]">
                       <span className="label text-cream/60">Event details</span>
                       <span aria-hidden className="arrow-orb">
-                        ↗
+                        <Arrow />
                       </span>
                     </span>
                   </Card3D>
@@ -83,9 +87,11 @@ export default function Events() {
                 <span className="label text-cream/50">Bookings</span>
                 <span className="ticket-cta-title type-wide depth-1">Book an artist</span>
                 <span className="ticket-foot">
-                  <span className="label text-cream/60">{site.email.toLowerCase()}</span>
+                  {/* Not the address itself: it can't wrap, and one unbreakable
+                      line is enough to push a phone layout past the screen. */}
+                  <span className="label text-cream/60">Email us</span>
                   <span aria-hidden className="arrow-orb">
-                    ↗
+                    <Arrow />
                   </span>
                 </span>
               </Card3D>

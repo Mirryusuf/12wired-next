@@ -12,11 +12,11 @@ export default function StageWindow() {
       <div className="stage-window mx-auto max-w-[1400px]">
         <div className="stage-frame relative aspect-[4/5] overflow-hidden sm:aspect-[16/10] md:aspect-[21/9]">
           <Image
-            src="/images/break-manja.jpg"
-            alt="MANJA on stage"
+            src="/images/artists/statelines-1.jpg"
+            alt="Statelines"
             fill
             sizes="(min-width: 1400px) 1400px, 100vw"
-            className="stage-img photo-grade object-cover object-[36%_30%]"
+            className="stage-img photo-grade object-cover object-[50%_35%]"
           />
           <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-ink via-ink/20 to-ink/40" />
           <div aria-hidden className="stage-scan absolute inset-0" />
@@ -26,7 +26,7 @@ export default function StageWindow() {
               Live
             </Reveal>
             <Reveal variant="up" delay={300} as="p" className="label max-w-xs leading-relaxed text-cream/75 md:text-right">
-              From Jakarta stages to festivals across Asia
+              Where talent meets the stage
             </Reveal>
           </div>
         </div>

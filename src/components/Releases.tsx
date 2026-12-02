@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { artists as roster } from "@/data/artists";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { releases } from "@/data/releases";
 import Card3D from "./Card3D";
@@ -8,6 +10,7 @@ import Magnetic from "./Magnetic";
 import Reveal from "./Reveal";
 import SectionHead from "./SectionHead";
 import { stagger } from "./stagger";
+import Arrow from "./Arrow";
 
 /**
  * "Record player": the selected release sits on the left as a sleeve with
@@ -48,10 +51,12 @@ export default function Releases() {
           index="01"
           label="Discography"
           title="Releases"
-          aside={`${releases.length} releases from ${artists.length - 1} artists. Hover a track to put it on the platter.`}
+          aside={`${releases.length} release${releases.length === 1 ? "" : "s"}${
+            artists.length > 2 ? ` from ${artists.length - 1} artists` : ""
+          }. Hover a track to put it on the platter.`}
         />
 
-        <div className="grid gap-14 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-20">
+        <div className="grid grid-cols-1 gap-14 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-20">
           {/* Platter */}
           <Reveal variant="rise3d" className="self-start lg:sticky lg:top-28">
             <div className="player">
@@ -101,7 +106,13 @@ export default function Releases() {
 
           {/* Tracklist */}
           <div>
-            <div ref={chipsRef} role="tablist" aria-label="Filter by artist" className="chips mb-10">
+            {/* Filters only earn their place with more than one artist. */}
+            <div
+              ref={chipsRef}
+              role="tablist"
+              aria-label="Filter by artist"
+              className={`chips mb-10 ${artists.length > 2 ? "" : "hidden"}`}
+            >
               <span aria-hidden className="chip-pill" />
               {artists.map((artist) => (
                 <button
@@ -148,12 +159,44 @@ export default function Releases() {
                       <i />
                     </span>
                     <span aria-hidden className="track-arrow">
-                      ↗
+                      <Arrow />
                     </span>
                   </a>
                 </Reveal>
               ))}
             </ol>
+
+            {/* Short catalogue: introduce the roster under the tracklist. */}
+            {releases.length < 4 ? (
+              <div className="mt-14">
+                <Reveal variant="fade" as="p" className="label mb-6 text-cream/45">
+                  On the roster
+                </Reveal>
+                <ul className="grid grid-cols-2 gap-5">
+                  {roster.map((artist, i) => (
+                    <Reveal key={artist.name} as="li" variant="rise3d" delay={stagger(i, 120)}>
+                      <Link href="/artists" className="group block" data-cursor="Meet">
+                        <Card3D innerClassName="roster-card">
+                          <span className="roster-card-clip">
+                            {artist.image ? (
+                              <Image
+                                src={artist.image}
+                                alt={artist.name}
+                                fill
+                                sizes="(min-width: 1024px) 22vw, 45vw"
+                                className="object-cover transition-transform duration-1000 ease-out-expo group-hover:scale-110"
+                              />
+                            ) : null}
+                            <span aria-hidden className="roster-card-shade" />
+                          </span>
+                          <span className="roster-card-name type-wide depth-1">{artist.name}</span>
+                        </Card3D>
+                      </Link>
+                    </Reveal>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
           </div>
         </div>
       </div>

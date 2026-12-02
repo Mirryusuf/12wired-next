@@ -1,14 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
+import { artists } from "@/data/artists";
+import { moments } from "@/data/moments";
 import { releases } from "@/data/releases";
 import CrossMarquee from "./CrossMarquee";
 import Magnetic from "./Magnetic";
 import PointerField from "./PointerField";
 import Reveal from "./Reveal";
+import { site } from "@/data/site";
+import Arrow from "./Arrow";
 
 export default function Hero() {
-  const orbit = releases.slice(0, 10);
+  // The ring takes every distinct image we have: covers, then artist and
+  // gallery photos. 6-10 items reads best; the radius scales with the count.
+  const orbit = Array.from(
+    new Set([...releases.map((r) => r.cover), ...artists.flatMap((a) => (a.image ? [a.image] : [])), ...moments.map((m) => m.src)]),
+  ).slice(0, 10);
   const featured = releases[0];
 
   return (
@@ -19,12 +27,12 @@ export default function Hero() {
         <div aria-hidden className="hero-scroll-bg absolute inset-0">
           <div className="hero-par-bg photo-grade absolute -inset-[5%]">
             <Image
-              src="/images/hero-still-young.jpg"
+              src="/images/artists/gia-sabila-1.jpg"
               alt=""
               fill
               priority
               sizes="110vw"
-              className="animate-hero-zoom object-cover opacity-30"
+              className="animate-hero-zoom object-cover object-[50%_25%] opacity-30"
             />
           </div>
         </div>
@@ -40,45 +48,19 @@ export default function Hero() {
         <div aria-hidden className="hero-orbit pointer-events-none absolute">
           <div className="orbit-tilt">
             <div className="orbit-spin">
-              {orbit.map((release, i) => (
+              {orbit.map((src, i) => (
                 <div
-                  key={release.title}
+                  key={src}
                   className="orbit-item"
                   style={{ "--i": i, "--n": orbit.length } as CSSProperties}
                 >
-                  <Image src={release.cover} alt="" fill sizes="220px" className="object-cover" />
+                  <Image src={src} alt="" fill sizes="220px" className="object-cover" />
                 </div>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Now playing, top right on desktop. */}
-        <Reveal variant="rise3d" delay={1100} className="absolute right-10 top-32 z-10 hidden lg:block">
-          <a
-            href={featured.href}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="now-playing group"
-            data-cursor="Play"
-          >
-            <span className="now-cover">
-              <Image src={featured.cover} alt="" fill sizes="56px" className="object-cover" />
-            </span>
-            <span className="min-w-0">
-              <span className="label block text-cream/50">Now playing</span>
-              <span className="mt-1 block text-sm font-semibold uppercase">
-                {featured.artist} — {featured.title}
-              </span>
-            </span>
-            <span aria-hidden className="eq">
-              <i />
-              <i />
-              <i />
-              <i />
-            </span>
-          </a>
-        </Reveal>
 
         <div className="hero-scroll-out relative z-10 mx-auto w-full max-w-[1400px] px-5 pb-12 pt-36 md:px-10 md:pb-16">
           <Reveal variant="fade" className="mb-6 flex items-center gap-3 md:mb-8">
@@ -102,7 +84,7 @@ export default function Hero() {
             <Reveal variant="up" delay={800}>
               <Magnetic>
                 <Link href="/artists" className="btn-chrome label">
-                  Explore artists <span aria-hidden>→</span>
+                  Explore artists <Arrow dir="right" />
                 </Link>
               </Magnetic>
             </Reveal>
@@ -116,16 +98,47 @@ export default function Hero() {
                 </a>
               </Magnetic>
             </Reveal>
+            {/* Now playing: closes the row on the right, desktop only. */}
+            {featured ? (
+              <Reveal variant="rise3d" delay={1000} className="hidden lg:ml-auto lg:block">
+                <a
+                  href={featured.href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="now-playing group"
+                  data-cursor="Play"
+                >
+                  <span className="now-cover">
+                    <Image src={featured.cover} alt="" fill sizes="56px" className="object-cover" />
+                  </span>
+                  <span className="min-w-0">
+                    <span className="label block text-cream/50">Now playing</span>
+                    <span className="mt-1 block text-sm font-semibold uppercase">
+                      {featured.artist} — {featured.title}
+                    </span>
+                  </span>
+                  <span aria-hidden className="eq">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                </a>
+              </Reveal>
+            ) : null}
           </div>
         </div>
 
-        <div aria-hidden className="scroll-cue absolute bottom-12 right-5 z-10 hidden md:right-10 md:flex">
+        <div aria-hidden className="scroll-cue absolute bottom-12 right-5 z-10 hidden md:right-10 md:flex lg:hidden">
           <span className="label">Scroll</span>
           <span className="scroll-cue-line" />
         </div>
       </PointerField>
 
-      <CrossMarquee a="Still Young — out now" b="Rockstar Musik Indonesia" />
+      <CrossMarquee
+        a={featured ? `${featured.title} — out now` : site.tagline}
+        b={site.name}
+      />
     </section>
   );
 }
