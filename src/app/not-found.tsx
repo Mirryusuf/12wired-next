@@ -1,18 +1,24 @@
 import Link from "next/link";
+import Magnetic from "@/components/Magnetic";
+import Reveal from "@/components/Reveal";
 
 export default function NotFound() {
   return (
-    <section className="flex min-h-[70svh] flex-col items-center justify-center gap-6 px-5 text-center">
-      <h1 className="display-xl animate-fade-up">404</h1>
-      <p className="label animate-fade-up text-cream/60 [animation-delay:180ms]">
+    <section className="relative flex min-h-[80svh] flex-col items-center justify-center gap-8 overflow-hidden px-5 pt-24 text-center">
+      <div aria-hidden className="section-glow section-glow-center" />
+      <Reveal variant="split" split="3d" as="h1" className="error-code">
+        404
+      </Reveal>
+      <Reveal variant="up" delay={300} as="p" className="label text-cream/60">
         This page is off the setlist
-      </p>
-      <Link
-        href="/"
-        className="label animate-fade-up border border-cream px-7 py-3 transition-colors duration-300 [animation-delay:320ms] hover:border-flame hover:bg-flame hover:text-ink"
-      >
-        Back home
-      </Link>
+      </Reveal>
+      <Reveal variant="up" delay={450}>
+        <Magnetic>
+          <Link href="/" className="btn-chrome label">
+            Back home <span aria-hidden>→</span>
+          </Link>
+        </Magnetic>
+      </Reveal>
     </section>
   );
 }

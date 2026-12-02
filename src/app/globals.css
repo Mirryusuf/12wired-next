@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./redesign.css";
 
 @theme {
   /* Black / white / silver. Token names are historical: "flame" is now the

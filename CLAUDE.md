@@ -40,10 +40,13 @@ class. Note v4 emits `scale:`/`translate:` as standalone properties, not `transf
 **Utilities beat `@layer components`.** Tailwind puts utilities in a later cascade layer,
 so a rule in `@layer components` cannot override an `animate-*` utility on the same
 element — and because `animation` is a shorthand, the utility also re-asserts
-`animation-play-state: running`, silently defeating any pause rule. The Moments reel hit
-exactly this: it now declares its own `animation` inside the component class instead of
-using an `animate-*` utility. Either do that, or use `!important` (which is why the
-reduced-motion overrides all carry it).
+`animation-play-state: running`, silently defeating any pause rule. Either declare the
+`animation` inside the component class instead of using an `animate-*` utility, or use
+`!important` (which is why the reduced-motion overrides all carry it).
+
+Section styles live in `src/app/redesign.css` (imported at the top of `globals.css`, all
+inside `@layer components`); `globals.css` keeps the theme, the intro overlay, the reveal
+rules and the shared motion system.
 
 ### The animation system
 
@@ -54,14 +57,18 @@ Three independent mechanisms, deliberately kept apart:
    `globals.css`. All instances share **one** module-level `IntersectionObserver`.
 2. **Pointer parallax** — `<PointerField>` publishes the cursor as `--px`/`--py`
    (-1..1) from an eased rAF loop that pauses when off-screen; CSS leans on those vars
-   (`.hero-par-bg`, `.hero-par-mark`, `.intro-tilt`). `<TiltCard>` does the same per-card
-   with `--tx`/`--ty`, writing the transform straight from the event and letting a short
-   CSS transition smooth it — no rAF, so two dozen cards stay cheap.
+   (`.hero-par-bg`, `.orbit-tilt`, `.gallery-par`, `.intro-tilt`). `<Card3D>` does the
+   same per-card with `--tx`/`--ty` (plus `--gx`/`--gy` for the glare), writing the vars
+   straight from the event and letting a short CSS transition smooth it — no rAF, so a
+   page full of cards stays cheap. `.c3d` keeps `preserve-3d` so children can sit at
+   `depth-1`/`depth-2`; that means **no overflow:hidden on `.c3d`** (clip an inner
+   wrapper) and **nothing at negative Z inside it** (it renders behind the card's own
+   background). A class that sets `transition` on a `.c3d` element must re-list
+   `transform`, or the tilt loses its smoothing.
 3. **Keyframes** — entry/ambient only (marquee, hero zoom, intro spin, fade-ups).
 
-On top of those, `<Reveal>` has richer variants: `curtain` (image cards wipe open
-via clip-path on the inner `.tilt-card` while `.curtain-img` settles from a zoom),
-`row` (event rows: the divider draws, then `.row-in` rises) and `split` (string
+On top of those, `<Reveal>` has richer variants: `rise3d` (panels rise out of a
+backward tilt), `row` (list rows: the divider draws, then `.row-in` rises) and `split` (string
 children only: `split="words"` masks each word; `split="3d"` builds chrome letters —
 the `.sx-char` glyph is the text-shadow extrusion, `.sx-face` the gradient face on
 top, and `data-settled` switches to short hover delays once the entrance is done).
@@ -71,23 +78,25 @@ IntersectionObserver intersects against the clipped area, so a fully clipped tar
 never fires and stays hidden — that bug shipped once with the old `clip` headings.
 
 Site-wide extras: `<Cursor>` (fine pointers only; `data-cursor="Label"` gives the
-ring a label), `<MotionDirector>` (scroll velocity → `--sv` skew and playbackRate on
-`.marquee-band`), the hero's scroll-linked drift (`animation-timeline: scroll()` on
-its own wrappers), and `<PageTransition>`'s route curtain (skipped on first load).
+ring a label; a faint light pool rides with it), `<Ambient>` (grain + scroll-progress
+hairline), `<MotionDirector>` (scroll velocity → `--sv` skew and playbackRate on
+`.marquee-band`), `<Magnetic>` (buttons pulled toward the cursor), and
+`<PageTransition>`'s route curtain (skipped on first load). Scroll-linked effects (hero
+drift, the stage window standing up, the gallery's depth float, the progress bar) use
+`animation-timeline: scroll()/view()` on their own wrappers and simply don't run where
+unsupported.
 
-Both looping strips rely on the track being **two byte-identical halves**, so their
-spacing lives in each item's padding, never a flex `gap` — a gap also lands between the
-two halves, putting the wrap half a gap off and producing a visible jump. The half must
-also be at least a viewport wide or a blank gap appears at the seam.
+**Sticky needs an unclipped ancestor chain.** `overflow: hidden` on any ancestor makes it
+the sticky element's scroll container, which silently offsets or breaks `position:
+sticky` (the event page's left rail sat 128px low because of it). Sections that hold a
+sticky element use `overflow-x-clip` (clip does not create a scroll container); `<main>`
+carries it too, so decorative glows can overflow sideways without widening the page.
 
-The text marquees use the `marquee` keyframe (`translateX(0)` to `-50%`). The Moments
-reel (`<Reel>`) deliberately does **not**: a transform animation cannot be scrolled by
-hand, so it is a real `overflow-x: auto` container whose `scrollLeft` the component
-advances itself, which leaves touch swipe, trackpad and drag working. Two traps there:
-`scrollLeft` rounds on write, so the position must be accumulated in a float field and
-only ever written (`scrollLeft += 0.3` per frame reads back unchanged and the strip never
-moves); and the forward wrap lives in the rAF while the backward wrap lives in the drag
-handler — putting both in one place makes them chase each other every frame.
+The marquees rely on the track being **two byte-identical halves**, so spacing lives in
+each item's padding, never a flex `gap` — a gap also lands between the two halves,
+putting the wrap half a gap off and producing a visible jump. The half must also be at
+least a viewport wide or a blank gap appears at the seam. `<CrossMarquee>` rotates the
+bands on wrapper divs because `.marquee-band` itself carries the velocity skew.
 
 **Never put a CSS animation and a var-driven transform on the same element.** The
 animation wins and the parallax silently dies. Wrap instead: the parallax translate goes
@@ -141,7 +150,7 @@ the endpoints must be recomputed or the glint never crosses the letters.
 explicit decision for this site is that the running text, the glint and the hero settle
 are part of its identity, so under the preference they keep running at roughly half
 speed, reveals travel a fraction of the distance, and pointer parallax drops to ~35%
-amplitude (scaled in JS inside `PointerField`, `TiltCard` and `IntroOverlay`). The
+amplitude (scaled in JS inside `PointerField`, `Card3D`, `Magnetic` and `IntroOverlay`). The
 override lives in one `@media` block at the bottom of `globals.css`.
 
 This was arrived at after two stricter versions: a blanket `*` rule that killed every

@@ -1,60 +1,69 @@
 import Image from "next/image";
+import type { CSSProperties } from "react";
 import { moments } from "@/data/moments";
-import Reel from "./Reel";
+import Card3D from "./Card3D";
+import PointerField from "./PointerField";
 import Reveal from "./Reveal";
+import SectionHead from "./SectionHead";
 
+/** How far each photo floats — bigger is nearer, so it moves more. */
+const DEPTHS = [1, 0.45, 1.35, 0.75];
+
+/**
+ * A floating gallery wall: the photos hang at different depths, drift with
+ * the cursor (pointer parallax, scaled by depth) and slide past each other
+ * as the page scrolls (scroll-driven, also scaled by depth). One job per
+ * wrapper: parallax > scroll float > reveal > tilt card.
+ */
 export default function Moments() {
-  // Two identical halves so translateX(-50%) wraps seamlessly. Spacing lives
-  // in each item's padding rather than a flex `gap` — a gap would also sit
-  // between the two halves, making -50% land half a gap off and visibly jump.
-  const strip = moments.map((moment) => moment);
-
   return (
-    <section id="moments" className="relative scroll-mt-20 overflow-hidden">
-      <Image
-        src="/images/moments-bg.jpg"
-        alt=""
-        fill
-        sizes="100vw"
-        className="photo-grade object-cover opacity-25"
-      />
-      <div className="absolute inset-0 bg-ink/70" />
+    <section id="moments" className="relative scroll-mt-20 overflow-hidden px-5 py-24 md:px-10 md:py-36">
+      <div aria-hidden className="absolute inset-0">
+        <Image src="/images/moments-bg.jpg" alt="" fill sizes="100vw" className="photo-grade object-cover opacity-15" />
+        <div className="absolute inset-0 bg-gradient-to-b from-ink via-ink/80 to-ink" />
+      </div>
 
-      <div className="relative px-5 py-20 md:px-10 md:py-28">
-        <div className="mx-auto max-w-[1400px]">
-          <Reveal variant="split" split="3d" as="h2" className="display-xl mb-12 md:mb-16">
-            Moments
-          </Reveal>
-        </div>
+      <div className="relative mx-auto max-w-[1400px]">
+        <SectionHead
+          index="03"
+          label="Gallery"
+          title="Moments"
+          aside="Move your cursor — the wall moves with you"
+        />
 
-        {/* Runs on its own, and can still be swiped or dragged by hand. */}
-        <Reveal variant="fade">
-          <div data-cursor="Drag">
-          <Reel>
-            {[0, 1].map((copy) =>
-              strip.map((moment) => (
-                <li
-                  key={`${copy}-${moment.src}`}
-                  className="shrink-0 pr-4 md:pr-6"
-                  // The second pass is the same photos again — don't announce them twice.
-                  aria-hidden={copy === 1 || undefined}
-                >
-                  <div className="relative aspect-[4/5] w-[78vw] overflow-hidden bg-ink-soft md:aspect-[3/4] md:w-[32vw]">
-                    <Image
-                      src={moment.src}
-                      alt={copy === 0 ? moment.alt : ""}
-                      fill
-                      draggable={false}
-                      sizes="(min-width: 768px) 32vw, 78vw"
-                      className="object-cover"
-                    />
-                  </div>
-                </li>
-              )),
-            )}
-          </Reel>
-          </div>
-        </Reveal>
+        <PointerField className="gallery">
+          {moments.map((moment, i) => (
+            <div
+              key={moment.src}
+              className={`gallery-slot gallery-slot-${i}`}
+              style={{ "--d": DEPTHS[i % DEPTHS.length] } as CSSProperties}
+            >
+              <div className="gallery-par">
+                <div className="gallery-float">
+                  <Reveal variant="rise3d" delay={i * 140}>
+                    <figure className="group">
+                      <Card3D innerClassName="gallery-card">
+                        <span className="gallery-clip">
+                          <Image
+                            src={moment.src}
+                            alt={moment.alt}
+                            fill
+                            sizes="(min-width: 768px) 40vw, 90vw"
+                            className="photo-grade object-cover transition-transform duration-1000 ease-out-expo group-hover:scale-110"
+                          />
+                        </span>
+                        <figcaption className="gallery-cap depth-1">
+                          <span className="label text-cream/50">{String(i + 1).padStart(2, "0")}</span>
+                          <span className="label">{moment.alt}</span>
+                        </figcaption>
+                      </Card3D>
+                    </figure>
+                  </Reveal>
+                </div>
+              </div>
+            </div>
+          ))}
+        </PointerField>
       </div>
     </section>
   );

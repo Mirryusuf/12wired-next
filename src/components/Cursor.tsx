@@ -15,13 +15,15 @@ export default function Cursor() {
   const ringRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLSpanElement>(null);
+  const spotRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!window.matchMedia("(pointer: fine)").matches) return;
     const ring = ringRef.current;
     const dot = dotRef.current;
     const label = labelRef.current;
-    if (!ring || !dot || !label) return;
+    const spot = spotRef.current;
+    if (!ring || !dot || !label || !spot) return;
 
     const root = document.documentElement;
     root.classList.add("has-cursor");
@@ -40,6 +42,8 @@ export default function Cursor() {
       rx += (x - rx) * 0.2;
       ry += (y - ry) * 0.2;
       place(ring, rx, ry);
+      // A faint pool of light rides with the ring.
+      place(spot, rx, ry);
       if (Math.abs(x - rx) + Math.abs(y - ry) > 0.1) {
         raf = requestAnimationFrame(frame);
       } else {
@@ -93,6 +97,7 @@ export default function Cursor() {
 
   return (
     <>
+      <div ref={spotRef} aria-hidden className="cursor-spot" />
       <div ref={ringRef} aria-hidden className="cursor-ring">
         <div className="cursor-ring-inner">
           <span ref={labelRef} className="cursor-label" />

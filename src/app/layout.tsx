@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Archivo } from "next/font/google";
+import Ambient from "@/components/Ambient";
 import Cursor from "@/components/Cursor";
 import IntroOverlay from "@/components/IntroOverlay";
 import MotionDirector from "@/components/MotionDirector";
@@ -70,9 +71,10 @@ export default function RootLayout({
         </a>
         <IntroOverlay />
         <Cursor />
+        <Ambient />
         <MotionDirector />
         <SiteHeader />
-        <main id="main">
+        <main id="main" className="overflow-x-clip">
           <PageTransition>{children}</PageTransition>
         </main>
         <SiteFooter />

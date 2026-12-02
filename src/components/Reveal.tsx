@@ -15,7 +15,9 @@ type Variant =
   /** List rows: the divider draws across, then the row rises. */
   | "row"
   /** Text split into words/letters that animate individually — see `split`. */
-  | "split";
+  | "split"
+  /** Rises toward the viewer out of a backward tilt (cards, panels). */
+  | "rise3d";
 
 type RevealProps = {
   children: React.ReactNode;

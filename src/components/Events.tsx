@@ -1,61 +1,97 @@
 import Link from "next/link";
 import { events } from "@/data/events";
-import Marquee from "./Marquee";
+import { site } from "@/data/site";
+import Card3D from "./Card3D";
+import DateCube from "./DateCube";
 import Reveal from "./Reveal";
+import SectionHead from "./SectionHead";
 import { stagger } from "./stagger";
 
+/**
+ * Tour dates as a bento of 3D tickets: the next show is a double-size
+ * ticket, the rest fill the grid. Each ticket tilts toward the cursor and
+ * its date cube rolls over on hover.
+ */
 export default function Events() {
   return (
-    <section id="events" className="scroll-mt-20">
-      <Marquee
-        text="EVENT DATES — SEE US LIVE"
-        slow
-        className="border-y border-cream/10 py-3 text-base type-wide font-medium uppercase tracking-tight text-cream/70 sm:py-4 sm:text-xl md:text-2xl"
-      />
+    <section id="events" className="relative scroll-mt-20 px-5 py-24 md:px-10 md:py-36">
+      <div aria-hidden className="section-glow section-glow-right" />
+      <div className="relative mx-auto max-w-[1400px]">
+        <SectionHead
+          index="02"
+          label="On tour"
+          title="Upcoming tours"
+          aside={`${events.length} dates — from Jakarta to Bangkok and Kaohsiung`}
+        />
 
-      <div className="px-5 py-20 md:px-10 md:py-28">
-        <div className="mx-auto max-w-[1400px]">
-          <Reveal variant="split" split="3d" as="h2" className="display-xl mb-12 md:mb-16">
-            Upcoming tours
-          </Reveal>
-
-          <ul className="border-t border-cream/15">
-            {events.map((event, i) => (
+        <ul className="grid gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-6">
+          {events.map((event, i) => {
+            const featured = i === 0;
+            return (
               <Reveal
                 key={event.slug}
                 as="li"
-                variant="row"
-                delay={stagger(i, 90)}
+                variant="rise3d"
+                delay={stagger(i, 80)}
+                className={featured ? "md:col-span-2 lg:row-span-2" : ""}
               >
                 <Link
                   href={`/event-details/${event.slug}`}
                   data-cursor="View"
-                  className="row-link row-in group grid gap-3 py-7 md:grid-cols-[150px_1fr_auto] md:items-baseline md:gap-8"
+                  className={`ticket group block h-full ${featured ? "is-featured" : ""}`}
                 >
-                  <div className="label text-flame transition-transform duration-500 ease-out-expo md:group-hover:translate-x-2">
-                    {event.dayLabel}, {event.dateLabel}
-                  </div>
-
-                  <div className="transition-transform duration-500 ease-out-expo md:group-hover:translate-x-2">
-                    <h3 className="text-lg font-medium uppercase leading-tight transition-colors group-hover:text-flame md:text-2xl">
-                      {event.title}
-                    </h3>
-                    <p className="mt-2 text-sm text-cream/55">
-                      {[event.venue, event.city].filter(Boolean).join(" / ")}
-                    </p>
-                  </div>
-
-                  <span className="label shrink-0 text-cream/60 transition-colors group-hover:text-flame">
-                    Learn more{" "}
-                    <span className="inline-block transition-transform duration-500 ease-out-expo group-hover:translate-x-1.5">
-                      →
+                  <Card3D className="h-full" innerClassName="ticket-inner relative overflow-visible">
+                    {featured ? (
+                      <span aria-hidden className="ticket-ghost">
+                        {event.dateLabel.split(" ")[0]}
+                      </span>
+                    ) : null}
+                    <span className="ticket-top relative z-[1]">
+                      <DateCube dateLabel={event.dateLabel} dayLabel={event.dayLabel} size={featured ? "lg" : "md"} />
+                      <span className="label text-cream/50">{featured ? "Next up" : `No. ${String(i + 1).padStart(2, "0")}`}</span>
                     </span>
-                  </span>
+
+                    <span aria-hidden className="ticket-perf" />
+
+                    <span className="ticket-body depth-1 relative z-[1]">
+                      <span className="sr-only">
+                        {event.dayLabel}, {event.dateLabel}:{" "}
+                      </span>
+                      <span className="ticket-title block">{event.title}</span>
+                      <span className="mt-4 flex flex-wrap items-center gap-2">
+                        <span className="ticket-tag label">{event.city}</span>
+                        {event.venue ? <span className="text-sm text-cream/50">{event.venue}</span> : null}
+                      </span>
+                    </span>
+
+                    <span className="ticket-foot relative z-[1]">
+                      <span className="label text-cream/60">Event details</span>
+                      <span aria-hidden className="arrow-orb">
+                        ↗
+                      </span>
+                    </span>
+                  </Card3D>
                 </Link>
               </Reveal>
-            ))}
-          </ul>
-        </div>
+            );
+          })}
+
+          {/* Closes the bento grid: a booking tile in the last cell. */}
+          <Reveal as="li" variant="rise3d" delay={stagger(events.length, 80)}>
+            <a href={`mailto:${site.email.toLowerCase()}`} data-cursor="Email" className="ticket group block h-full">
+              <Card3D className="h-full" innerClassName="ticket-inner ticket-cta">
+                <span className="label text-cream/50">Bookings</span>
+                <span className="ticket-cta-title type-wide depth-1">Book an artist</span>
+                <span className="ticket-foot">
+                  <span className="label text-cream/60">{site.email.toLowerCase()}</span>
+                  <span aria-hidden className="arrow-orb">
+                    ↗
+                  </span>
+                </span>
+              </Card3D>
+            </a>
+          </Reveal>
+        </ul>
       </div>
     </section>
   );

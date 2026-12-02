@@ -3,6 +3,8 @@ type MarqueeProps = {
   /** Number of copies per track — more copies = tighter repetition. */
   repeat?: number;
   slow?: boolean;
+  /** Run right-to-left instead of left-to-right. */
+  reverse?: boolean;
   className?: string;
 };
 
@@ -14,11 +16,13 @@ export default function Marquee({
   text,
   repeat = 4,
   slow = false,
+  reverse = false,
   className = "",
 }: MarqueeProps) {
   const half = Array.from({ length: repeat }, (_, i) => (
-    <span key={i} className="shrink-0 px-6">
+    <span key={i} className="flex shrink-0 items-center gap-6 px-6">
       {text}
+      <span aria-hidden className="marquee-star">✦</span>
     </span>
   ));
 
@@ -29,7 +33,7 @@ export default function Marquee({
       <span className="sr-only">{text}</span>
       <div
         aria-hidden
-        className={`flex w-max ${slow ? "animate-marquee-slow" : "animate-marquee"}`}
+        className={`flex w-max ${slow ? "animate-marquee-slow" : "animate-marquee"} ${reverse ? "[animation-direction:reverse]" : ""}`}
       >
         <div className="flex shrink-0">{half}</div>
         <div className="flex shrink-0">{half}</div>
