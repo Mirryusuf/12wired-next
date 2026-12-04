@@ -18,7 +18,7 @@ export const site = {
         : "https://www.12wired.com"),
   phone: "+62 811-8490-904",
   email: "INFO@ROCKSTARMUSIKINDONESIA.COM",
-  address: "WISMA 77 TOWER 2, 3RD FLOOR WEST JAKARTA, INDONESIA 11410",
+  address: "Gedung Sastra Graha Lt.7, Jl. Perjuangan No.21, Kebon Jeruk, Jakarta Barat",
   copyright: `© 2020–${new Date().getFullYear()} BY ROCKSTAR MUSIK INDONESIA`,
 };
 
